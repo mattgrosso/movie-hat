@@ -249,7 +249,9 @@ export default {
 
 <style lang="scss">
   .header-wrapper {
-    position: relative;
+    /* No box of its own, so the top row below can stay pinned for the whole
+       page rather than only while this wrapper is on screen. */
+    display: contents;
 
     .header {
       position: relative;
@@ -304,13 +306,20 @@ export default {
     }
 
     .user-and-hat-pills {
-      /* iOS 26+ paints a Liquid Glass blur band over the top edge of an
-         installed web app, regardless of the 'black' status-bar style. The
-         pills used to sit at 6px from pixel 0, i.e. inside that band, which
-         washed them out. Clear the inset before adding our own 6px.
-         --band-top's margin over the band is deliberate: a 10px lift
-         (2026-10-11) put the row back in the blur, so leave it be. */
-      padding: var(--band-top, 6px) 6px 0;
+      /* The top row is a solid bar pinned to the top of the screen
+         (2026-12-01). iOS 26+ fades whatever passes under the top edge of an
+         installed web app; with a solid bar pinned there the edge takes the
+         bar's colour and the page scrolls under the bar, not under the fade.
+         Found on Next Seat Over, where Matt liked it ("the whole bar ends up
+         getting colored"); Movie Hat is the trial for the older apps. It
+         replaces --band-top's 30px of empty space above this row, which was
+         the earlier way of keeping the row out of the fade. If the row looks
+         washed out again, put `var(--band-top)` back as the top padding. */
+      background: #6ba2dc;
+      padding: calc(var(--safe-top, 0px) + 8px) 6px 4px;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
       .rounded-pill {
         cursor: pointer;
       }
