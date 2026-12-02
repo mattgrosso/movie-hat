@@ -4,7 +4,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 // The launch splash (2026-10-20): opening the home-screen app used to show a
-// blank page for seconds. index.html now paints the app's blue from the first
+// blank page for seconds. index.html now paints the app's wall colour from the first
 // byte, shows the icon and name inside #app until Vue's mount replaces them,
 // and hands iOS a launch image for every current iPhone screen.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -20,7 +20,7 @@ const pngSize = (file) => {
 describe('launch splash', () => {
   it('paints the page before any bundled CSS loads', () => {
     const inlineStyle = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-    expect(inlineStyle).toMatch(/html, body \{ background-color: #6ba2dc; \}/);
+    expect(inlineStyle).toMatch(/html, body \{ background-color: #f3eee4; \}/);
     expect(inlineStyle).toContain('.launch-splash');
   });
 
@@ -32,8 +32,8 @@ describe('launch splash', () => {
     expect(existsSync(resolve(root, 'public/img/splash-icon.png'))).toBe(true);
   });
 
-  it('gives the installed app the page\'s blue, not white', () => {
-    expect(manifest.background_color).toBe('#6ba2dc');
+  it('gives the installed app the page\'s own colour, not white', () => {
+    expect(manifest.background_color).toBe('#f3eee4');
   });
 
   it('has a launch image for each listed iPhone screen, at that screen\'s real pixel size', () => {

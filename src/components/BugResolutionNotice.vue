@@ -87,7 +87,7 @@ export default {
 .bug-resolution-notice p { margin: 0; }
 .bug-resolution-notice__quote { font-style: italic; font-size: 0.9rem; color: #ccc; }
 .bug-resolution-notice__section { font-size: 0.95rem; }
-.bug-resolution-notice__label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #ccc; margin-bottom: 0.15rem; }
+.bug-resolution-notice__label { display: block; font-size: 0.75rem; font-weight: 700; color: #ccc; margin-bottom: 0.15rem; }
 .bug-resolution-notice__date { font-size: 0.75rem; color: #ccc; }
 .bug-resolution-panel__actions { display: flex; justify-content: flex-end; }
 .bug-resolution-panel__actions .btn { min-height: 40px; }

@@ -11,7 +11,7 @@
       <div class="brim"></div>
       <div class="opening"></div>
     </div>
-    <p class="drawing-label text-white m-0">Drawing…</p>
+    <p class="drawing-label m-0">Drawing…</p>
   </div>
 </template>
 
@@ -41,7 +41,7 @@ export default {};
     // the brim, the white band rides just beneath it, the crown tapers
     // away below.
     .brim {
-      background: black;
+      background: var(--mh-frame);
       border-radius: 50%;
       height: 26px;
       left: 0;
@@ -73,7 +73,7 @@ export default {};
     }
 
     .crown {
-      background: black;
+      background: var(--mh-frame);
       border-radius: 0 0 16px 16px;
       height: 84px;
       left: 25px;
@@ -93,7 +93,7 @@ export default {};
 
     .ticket {
       background: white;
-      border: 2px solid black;
+      border: 2px solid var(--mh-frame);
       height: 15px;
       left: -12px;
       opacity: 0;
@@ -108,10 +108,10 @@ export default {};
   }
 
   .drawing-label {
-    font-size: 0.8rem;
-    letter-spacing: 0.14em;
+    color: var(--mh-soft);
+    font-size: 1rem;
+    font-weight: 700;
     margin-top: 0.9rem !important;
-    text-transform: uppercase;
   }
 
   @media (prefers-reduced-motion: reduce) {

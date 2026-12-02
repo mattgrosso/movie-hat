@@ -41,13 +41,13 @@
     </ol>
 
     <div class="controls d-flex justify-content-between align-items-center">
-      <button class="btn btn-link text-white" @click="back" :disabled="stepIndex === 0">Back</button>
+      <button class="btn btn-link" @click="back" :disabled="stepIndex === 0">Back</button>
       <button v-if="!onLastStep" class="btn btn-primary" @click="next">Next</button>
       <button v-else class="btn btn-success" @click="finish">Make your first hat</button>
     </div>
 
     <div class="d-flex justify-content-center">
-      <button class="btn btn-link btn-sm text-white skip" @click="finish">
+      <button class="btn btn-link btn-sm skip" @click="finish">
         {{ onLastStep ? '' : 'Skip the tour' }}
       </button>
     </div>
@@ -130,19 +130,18 @@ export default {
 
 <style lang="scss">
 .tutorial {
-  color: white;
+  color: var(--mh-ink);
   margin: 0 auto;
   max-width: 520px;
 
   .frame {
-    background: white;
-    border: 12px solid black;
-    box-shadow: inset 0 0 9px 0 #424242;
-    margin-top: 1rem;
-    padding: 16px;
+    background: #fff;
+    border: 10px solid var(--mh-frame);
+    margin-top: 1.25rem;
+    padding: 14px;
 
     .mat {
-      background: black;
+      background: var(--mh-frame);
       padding: 1.5rem 1.25rem 1.75rem;
       text-align: center;
     }
@@ -197,9 +196,9 @@ export default {
 
   .art-poster {
     .poster-frame {
-      background: white;
-      border: 8px solid black;
-      box-shadow: inset 0 0 9px 0 #424242;
+      background: #fff;
+      border: 8px solid #000;
+      outline: 1px solid #3a3a3d;
       padding: 10px;
     }
 
@@ -260,14 +259,14 @@ export default {
     margin-top: 1.25rem !important;
 
     li {
-      background: rgba(255, 255, 255, 0.4);
+      background: var(--mh-edge);
       border-radius: 50%;
       cursor: pointer;
       height: 9px;
       width: 9px;
 
       &.current {
-        background: white;
+        background: var(--mh-ink);
       }
     }
   }
@@ -285,7 +284,7 @@ export default {
   }
 
   .skip {
-    opacity: 0.75;
+    color: var(--mh-soft);
     text-decoration: underline;
   }
 }

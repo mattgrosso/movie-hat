@@ -31,7 +31,7 @@ describe('the draw-count band stays keyed to itself', () => {
 
   it('puts that class on the band in the template, with the rotation', () => {
     const template = source.slice(0, source.indexOf('<script'));
-    expect(template).toMatch(/<span class="draw-band[^"]*">\(\{\{drawRank\(movie\)\}\} drawn\)<\/span>/);
+    expect(template).toMatch(/<span class="draw-band[^"]*">\{\{drawRank\(movie\)\}\} drawn<\/span>/);
 
     const band = styleBlock.slice(styleBlock.indexOf('.draw-band {'));
     expect(band.slice(0, band.indexOf('}'))).toContain('rotate(-45deg)');
@@ -58,7 +58,7 @@ describe('only the poster carries the frame', () => {
   it('does not give the details panel a frame of its own', () => {
     const panel = styleBlock.slice(styleBlock.indexOf('.poster-details {'));
     const body = panel.slice(0, panel.indexOf('.poster-details-title'));
-    expect(body).not.toContain('12px solid black');
+    expect(body).not.toContain('solid var(--mh-frame)');
   });
 });
 
@@ -72,7 +72,7 @@ describe('poster details are an overlay', () => {
 
   it('is laid over the poster, inside the mat', () => {
     expect(body).toContain('position: absolute;');
-    expect(body).toContain('inset: 36px;');
+    expect(body).toContain('inset: 24px;');
     expect(body).toContain('overflow-y: auto;');
   });
 

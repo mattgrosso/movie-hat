@@ -1,17 +1,16 @@
 <template>
   <div class="peek col-12 px-3 py-4">
-    <h1 class="peek-title text-white">Peek in the hat</h1>
-    <p class="peek-warning text-white">
-      This shows what is still waiting in a hat — the thing the rest of the app
-      goes out of its way not to tell you. It will spoil your own draws.
+    <h2 class="peek-title mh-title">Peek in the hat</h2>
+    <p class="peek-warning">
+      This lists what's still waiting in a hat. It will spoil your own draws.
     </p>
 
-    <div v-if="message" class="message px-3 text-white">
+    <div v-if="message" class="message px-3">
       <p class="m-0">{{ message }}</p>
     </div>
 
     <div v-if="loadingHats" class="d-flex justify-content-center my-5">
-      <div class="spinner-border text-light" role="status">
+      <div class="spinner-border" role="status">
         <span class="visually-hidden">Loading...</span>
       </div>
     </div>
@@ -29,7 +28,7 @@
         </select>
 
         <div v-if="loadingMovies" class="d-flex justify-content-center my-5">
-          <div class="spinner-border text-light" role="status">
+          <div class="spinner-border" role="status">
             <span class="visually-hidden">Loading...</span>
           </div>
         </div>
@@ -43,12 +42,12 @@
               placeholder="Search this hat"
               aria-label="Search this hat"
             >
-            <button class="btn btn-outline-light btn-sm text-nowrap" @click="toggleSort">
+            <button class="btn btn-secondary btn-sm text-nowrap" @click="toggleSort">
               {{ sort === 'title' ? 'A–Z' : 'Newest' }}
             </button>
           </div>
 
-          <p class="peek-count text-white m-0 mb-2">
+          <p class="peek-count m-0 mb-2">
             <span v-if="query">{{ shown.length }} of {{ movies.length }}</span>
             <span v-else>{{ movies.length }} {{ movies.length === 1 ? 'movie' : 'movies' }} in the hat</span>
           </p>
@@ -85,7 +84,7 @@
             </li>
           </ul>
 
-          <p v-if="!shown.length" class="peek-empty text-white mt-3">
+          <p v-if="!shown.length" class="peek-empty mt-3">
             <span v-if="query">Nothing in this hat matches "{{ query }}".</span>
             <span v-else>This hat is empty.</span>
           </p>
@@ -148,7 +147,7 @@ export default {
     },
     removeLabel (movie) {
       if (this.removingKey === movie.dbKey) return 'Removing…';
-      if (this.confirmingKey === movie.dbKey) return 'Sure?';
+      if (this.confirmingKey === movie.dbKey) return 'Remove it';
       return 'Remove';
     },
     // Arming disarms itself after a few seconds. Without the old Cancel button
@@ -259,18 +258,21 @@ export default {
     max-width: 720px;
 
     .peek-title {
-      font-size: 1.5rem;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
     }
 
     .peek-warning {
-      font-size: 0.78rem;
-      opacity: 0.75;
+      color: var(--mh-soft);
+      font-size: 0.9rem;
     }
 
     .peek-count {
-      font-size: 0.75rem;
-      opacity: 0.75;
+      color: var(--mh-soft);
+      font-size: 0.85rem;
+    }
+
+    .peek-list {
+      --bs-list-group-bg: var(--mh-card);
     }
 
     .peek-list {
@@ -279,16 +281,16 @@ export default {
       }
 
       .peek-year {
-        color: #6c757d;
+        color: var(--mh-soft);
         font-size: 0.8rem;
       }
 
       .peek-meta {
-        color: #6c757d;
+        color: var(--mh-soft);
         font-size: 0.72rem;
       }
 
-      /* Wide enough for the longest of "Remove", "Sure?" and "Removing…", so
+      /* Wide enough for the longest of "Remove", "Remove it" and "Removing…", so
          the button keeps one footprint through all three and nothing on the
          row shifts under your finger between the two taps. */
       .peek-remove {
@@ -297,8 +299,8 @@ export default {
     }
 
     .peek-empty {
-      font-size: 0.85rem;
-      opacity: 0.75;
+      color: var(--mh-soft);
+      font-size: 0.9rem;
     }
   }
 </style>

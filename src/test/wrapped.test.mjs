@@ -89,6 +89,21 @@ describe('wrappedStats', () => {
     ]);
   });
 
+  it('counts one person spelled two ways once, under the fuller name', () => {
+    // Movie Hat stamps the Google name, Cinema Roll its profile name.
+    const history = [
+      drawn({ addedBy: 'mattgrosso' }),
+      drawn({ addedBy: 'Matt Grosso' }),
+      drawn({ addedBy: 'mattgrosso' }),
+      drawn({ addedBy: 'Carrie' })
+    ];
+
+    expect(wrappedStats(history, [], 2026).addedBy).toEqual([
+      { name: 'Matt Grosso', count: 3 },
+      { name: 'Carrie', count: 1 }
+    ]);
+  });
+
   it('finds the busiest month and the longest wait', () => {
     const history = [
       drawn({ dateDrawn: at('2026-07-02T00:00:00Z') }),

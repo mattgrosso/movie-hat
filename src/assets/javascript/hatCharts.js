@@ -5,6 +5,8 @@
 // (`timeStamp`, `release_date`, `addedBy`) and movies drawn (the same, plus
 // `dateDrawn`).
 
+import { tallyPeople } from './people.js';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /** `2026-03` for a timestamp — sorts chronologically as a string. */
@@ -138,15 +140,9 @@ export function waitTimes (history = []) {
  * stops being readable well before it stops being possible.
  */
 export function byContributor (inHat = [], history = [], limit = 6) {
-  const counts = new Map();
-
-  [...(inHat || []), ...(history || [])].forEach((movie) => {
-    const name = String(movie?.addedBy || '').trim();
-    if (!name) return;
-    counts.set(name, (counts.get(name) || 0) + 1);
-  });
-
-  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  // One person spelled two ways ("mattgrosso" / "Matt Grosso") is one bar.
+  const ranked = tallyPeople([...(inHat || []), ...(history || [])].map((movie) => movie?.addedBy))
+    .map(({ name, count }) => [name, count]);
   const top = ranked.slice(0, limit);
   const rest = ranked.slice(limit);
 

@@ -3,7 +3,7 @@
     <span v-if="isUpdating">Updating&hellip;</span>
     <span v-else-if="isDeferred">A new version of Movie Hat is waiting for a better connection. This one keeps working.</span>
     <span v-else>A new version of Movie Hat is ready.</span>
-    <button class="btn btn-sm btn-dark" :disabled="isUpdating" @click="reload">
+    <button class="btn btn-sm btn-primary" :disabled="isUpdating" @click="reload">
       {{ isUpdating ? 'One moment' : (isDeferred ? 'Try again' : 'Refresh') }}
     </button>
   </div>
@@ -55,8 +55,8 @@ export default {
 <style scoped>
 .update-available-banner {
   align-items: center;
-  background-color: #ffc107;
-  color: #000;
+  background-color: var(--mh-panel);
+  color: var(--mh-ink);
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;

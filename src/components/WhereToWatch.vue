@@ -149,10 +149,10 @@ export default {
 </script>
 
 <style lang="scss">
-// Text takes the colour of wherever it sits: white on the drawn-movie
-// page, black on the back of a poster card (History.vue sets it).
+// Text takes the colour of wherever it sits: ink on the drawn-movie page,
+// white on the dark glass over a poster (History.vue sets it).
 .where-to-watch {
-  color: white;
+  color: var(--mh-ink);
   column-gap: 1.25rem;
   margin-top: 0.75rem;
   row-gap: 0.5rem;
@@ -185,9 +185,8 @@ export default {
     column-gap: 0.4rem;
 
     .label {
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 0.85rem;
+      font-weight: 700;
       margin-right: 0.15rem;
     }
 

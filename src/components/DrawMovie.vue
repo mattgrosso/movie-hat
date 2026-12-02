@@ -1,13 +1,13 @@
 <template>
-  <div class="draw-movie p-4">
+  <div class="draw-movie">
     <button
       class="btn btn-primary btn-lg"
       @click="drawMovie"
       :disabled="!moviesInHat || !$store.getters.hatIsFresh"
     >
-      Draw Movie
+      Draw a movie
     </button>
-    <p v-if="message" class="message text-white my-2 col-12 text-center">
+    <p v-if="message" class="message my-2 col-12 text-center">
       {{ message }}
     </p>
   </div>
@@ -40,7 +40,7 @@ export default {
       const movies = this.$store.state.movieHat;
 
       if (!movies.length) {
-        this.showMessage('No movies in the hat. Which is sad.');
+        this.showMessage('The hat is empty. Add a movie first.');
         return;
       }
 
@@ -61,7 +61,7 @@ export default {
       this.$store.commit('setDrawRevealPending', true);
       this.removeMovieFromHat(randomMovie).catch((error) => {
         console.error("The draw didn't save", error);
-        this.$store.commit('setAppError', `The draw didn't save — ${randomMovie.title} is still in the hat. Please draw again.`);
+        this.$store.commit('setAppError', `The draw didn't save — ${randomMovie.title} is still in the hat. Draw again.`);
       });
 
       this.$router.push('/drawn-movie');
@@ -141,11 +141,13 @@ export default {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  padding: 20px 16px 10px;
   position: relative;
   width: 100%;
 
-  .current-count {
-    font-size: 0.75rem;
+  .message {
+    color: var(--mh-ink);
+    font-size: 0.9rem;
   }
 }
 </style>

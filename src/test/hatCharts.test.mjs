@@ -139,6 +139,21 @@ describe('byContributor', () => {
     expect(values).toEqual([5, 3, 1, 5]);
   });
 
+  it('gives one person spelled two ways a single bar', () => {
+    const { labels, values } = byContributor(
+      [{ addedBy: 'mattgrosso' }, { addedBy: 'Carrie' }],
+      [{ addedBy: 'Matt Grosso' }, { addedBy: 'matt grosso' }]
+    );
+
+    expect(labels).toEqual(['Matt Grosso', 'Carrie']);
+    expect(values).toEqual([3, 1]);
+  });
+
+  it('keeps genuinely different spellings apart', () => {
+    const { labels } = byContributor([{ addedBy: 'Matt' }, { addedBy: 'Matt Grosso' }], []);
+    expect(labels).toEqual(['Matt', 'Matt Grosso']);
+  });
+
   it('skips entries with nobody recorded', () => {
     expect(byContributor([{ title: 'x' }], [])).toEqual({ labels: [], values: [] });
   });

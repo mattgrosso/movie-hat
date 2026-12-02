@@ -219,19 +219,19 @@ export default {
     width: min(100%, 320px);
   }
 
-  // Idle state. White on #6f42c1 is ~6:1. Press feedback only — a phone
-  // keeps :hover stuck after a tap.
+  // Idle state: the app's one button blue (it was a purple of its own).
+  // Press feedback only: a phone keeps :hover stuck after a tap.
   .btn-request,
   .btn-request:disabled {
-    background: #6f42c1;
-    border-color: #6f42c1;
-    color: white;
+    background: var(--mh-blue);
+    border-color: var(--mh-blue);
+    color: #fff;
   }
 
   .btn-request:active {
-    background: #59359a;
-    border-color: #59359a;
-    color: white;
+    background: var(--mh-blue-dark);
+    border-color: var(--mh-blue-dark);
+    color: #fff;
   }
 
   // Amber, not the request purple: it is the same slot's second, bigger
@@ -239,7 +239,7 @@ export default {
   // is watching. #212529 on #ffc107 is ~11:1.
   .btn-force {
     background: #ffc107;
-    border-color: #ffc107;
+    border-color: var(--mh-amber);
     color: #212529;
     font-weight: 600;
   }
@@ -250,10 +250,8 @@ export default {
     color: #212529;
   }
 
-  // White, not the request purple's light tint: that was unreadable on
-  // Movie Hat's blue (reports 2026-10-16 and 2026-11-23).
   &__versions-link {
-    color: white;
+    color: var(--mh-blue-dark);
     text-decoration: underline;
     font-size: 0.8rem;
     padding: 0;
@@ -261,7 +259,7 @@ export default {
 
   &__cancel {
     align-items: center;
-    color: white;
+    color: var(--mh-ink);
     display: flex;
     flex-wrap: wrap;
     font-size: 0.8rem;
@@ -274,21 +272,21 @@ export default {
   // blue. Same chip as the request screen's list: dark tint, white text;
   // "Yes, cancel" solid white; "Keep it" a plain white link.
   &__cancel-chip {
-    background: rgba(0, 0, 0, 0.22);
+    background: var(--mh-panel);
     border: 0;
-    border-radius: 999px;
-    color: white;
+    border-radius: var(--mh-radius);
+    color: var(--mh-ink);
     font-size: 0.8rem;
     padding: 0.3rem 0.8rem;
 
-    &:active { background: rgba(0, 0, 0, 0.35); }
+    &:active { background: var(--mh-line); }
   }
 
   &__cancel-yes {
-    background: white;
+    background: var(--mh-ink);
     border: 0;
-    border-radius: 999px;
-    color: #1f1f1f;
+    border-radius: var(--mh-radius);
+    color: #fff;
     font-size: 0.8rem;
     font-weight: 600;
     padding: 0.3rem 0.85rem;
@@ -297,14 +295,14 @@ export default {
   &__cancel-keep {
     background: none;
     border: 0;
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.8rem;
     padding: 0.25rem 0;
     text-decoration: underline;
   }
 
   &__error {
-    color: #ffc107;
+    color: var(--mh-amber);
     font-size: 0.75rem;
     text-align: center;
   }
@@ -318,7 +316,7 @@ export default {
   }
 
   &__bar {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--mh-line);
     border-radius: 3px;
     height: 6px;
     overflow: hidden;
@@ -326,23 +324,23 @@ export default {
   }
 
   &__fill {
-    background: #8fd19e;
+    background: #4f9b6a;
     height: 100%;
   }
 
   // Stopped on purpose: the bar greys out and the note says why.
   &__progress.is-held &__fill {
-    background: rgba(255, 255, 255, 0.5);
+    background: var(--mh-edge);
   }
 
   &__percent {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--mh-soft);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
   }
 
   &__note {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--mh-soft);
     font-size: 0.7rem;
     line-height: 1.3;
     text-align: center;
@@ -362,9 +360,10 @@ export default {
       align-items: center;
       background: none;
       border: 0;
-      color: rgba(255, 255, 255, 0.6);
+      color: var(--mh-soft);
       display: inline-flex;
-      font-size: 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 700;
       gap: 0.3em;
       line-height: 1;
       opacity: 1;
@@ -372,16 +371,16 @@ export default {
       width: auto;
 
       &:hover:not(:disabled) {
-        color: white;
+        color: var(--mh-ink);
       }
     }
 
     .btn.btn-success {
-      color: #8fd19e;
+      color: var(--mh-green);
     }
 
     .btn.btn-danger {
-      color: #ffb3b3;
+      color: var(--mh-red);
     }
 
     &__error,

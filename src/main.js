@@ -3,6 +3,7 @@ import App from './App.vue'
 import store from './store'
 import { createRouter, createWebHashHistory } from 'vue-router';
 import "bootstrap/dist/css/bootstrap.min.css";
+import "./assets/theme.css"; // the gallery-wall look; must follow Bootstrap
 import "bootstrap";
 import VueLazyLoad from 'vue3-lazyload';
 import PickAMovie from "./components/PickAMovie.vue";
@@ -42,6 +43,9 @@ const routes = [
   { path: '/hat-list', component: HatList },
   // Always reachable; the app only volunteers it around year's end.
   { path: '/wrapped', component: Wrapped },
+  // The charts, on a page of their own (they used to unfold on the home
+  // screen behind a small icon). Lazy: chart.js is most of the download.
+  { path: '/stats', component: () => import('./components/Stats.vue') },
   // Offered unasked to anyone with no hats, replayable from the hat list.
   { path: '/tutorial', component: Tutorial },
   // "Request a movie" and its waiting list (2026-09-18). Both belong to the

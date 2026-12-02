@@ -6,6 +6,8 @@
 // Everything here is pure so it can be tested without a browser or a
 // database, and so the page itself stays a dumb renderer.
 
+import { tallyPeople } from './people.js';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const MONTHS = [
@@ -41,19 +43,12 @@ export function waitInDays (movie) {
   return waited > 0 ? Math.round(waited / DAY) : 0;
 }
 
-/** Tallies a field across entries → [{ name, count }], biggest first. */
+/**
+ * Tallies a field across entries → [{ name, count }], biggest first. One
+ * person spelled two ways ("mattgrosso" / "Matt Grosso") counts once.
+ */
 function leaderboard (entries, field) {
-  const counts = new Map();
-
-  entries.forEach((entry) => {
-    const name = (entry?.[field] || '').trim();
-    if (!name) return;
-    counts.set(name, (counts.get(name) || 0) + 1);
-  });
-
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return tallyPeople(entries.map((entry) => entry?.[field]));
 }
 
 /**

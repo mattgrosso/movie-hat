@@ -1,7 +1,7 @@
 <template>
   <div class="drawn-movie">
     <DrawingHat v-if="revealing" class="my-5"/>
-    <div v-else-if="drawnMovie" class="draw p-4">
+    <div v-else-if="drawnMovie" class="draw">
       <div class="poster-wrapper">
         <a
           :href="`https://www.google.com/search?q=${drawnMovie.title} movie`"
@@ -9,7 +9,7 @@
         >
           <img
             v-if="drawnMovie.poster_path"
-            class="poster m-2 col-8"
+            class="poster col-8"
             crossorigin="anonymous"
             :src="`https://image.tmdb.org/t/p/w780${drawnMovie.poster_path}`"
             :alt="`${drawnMovie.title} Poster`"
@@ -22,29 +22,23 @@
             align="center"
           >
         </a>
-        <p v-if="history && history.length" class="draw-count text-center col-12 m-0 text-white">
-          We have drawn {{ history.length }} movies from the hat.
+        <p v-if="drawnMovie.note" class="drawn-note text-center col-12 m-0">
+          "{{ drawnMovie.note }}"
         </p>
-        <p v-if="someTimeAgo" class="days-ago text-center col-12 m-0 text-white">
-          <span>
-            (Added to the hat {{ someTimeAgo }}
-          </span>
-          <span v-if="drawnMovie.addedBy">
-            by {{ drawnMovie.addedBy }}
-          </span>
-          <span>)</span>
+        <p v-if="someTimeAgo" class="days-ago text-center col-12 m-0">
+          Added {{ someTimeAgo }}<span v-if="drawnMovie.addedBy"> by {{ drawnMovie.addedBy }}</span>
         </p>
-        <p v-if="drawnMovie.note" class="drawn-note text-center col-12 m-0 text-white">
-          Note: {{ drawnMovie.note }}
+        <p v-if="history && history.length" class="draw-count text-center col-12 m-0">
+          {{ history.length }} movies drawn from the hat so far
         </p>
         <!-- Only ever on a non-English film: a caption on every second draw
              is noise, and the exception is the whole point. -->
         <p v-if="subtitleNote" class="subtitled text-center col-12 m-0">
-          <span aria-hidden="true">💬</span> {{ subtitleNote.text }}
+          {{ subtitleNote.text }}
         </p>
         <WhereToWatch :movie="drawnMovie"/>
       </div>
-      <div class="details-wrapper px-4 py-2">
+      <div class="details-wrapper">
         <button
           class="btn btn-primary"
           @click="shareMovie"
@@ -52,7 +46,7 @@
           Share
         </button>
         <button
-          class="back-button btn btn-success"
+          class="back-button btn btn-secondary"
           @click="$router.push('/')"
         >
           Home
@@ -228,7 +222,7 @@ export default {
 
 <style lang="scss">
 .draw {
-  background-color: var(--bg-color);
+  padding: 24px 16px 40px;
   // One centered column at every width. The old desktop layout put the
   // buttons in a side column next to a poster that filled two-thirds of the
   // screen; the draw reads like a movie one-sheet, so the poster stays the
@@ -246,10 +240,10 @@ export default {
     text-align: center;
 
     .poster {
-      background: white;
-      border: 12px solid black;
-      box-shadow: inset 0px 0px 9px 0px #424242;
-      padding: 24px;
+      background: #fff;
+      border: 12px solid var(--mh-frame);
+      margin-bottom: 14px;
+      padding: 18px;
 
       // col-8 handles phones; on a desktop the cap is the viewport's
       // HEIGHT, or a tall poster pushes its own buttons below the fold.
@@ -261,19 +255,28 @@ export default {
       }
     }
 
-    .draw-count,
-    .days-ago {
-      font-size: 0.75rem;
+    .drawn-note {
+      color: var(--mh-ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px !important;
+      text-wrap: balance;
     }
 
-    // Brighter than the grey captions above it and a hair larger: this one
-    // changes whether you press play, so it is not a footnote. Amber rather
-    // than red — it's information, not a warning.
-    .subtitled {
-      color: #ffd479;
+    .draw-count,
+    .days-ago {
+      color: var(--mh-soft);
       font-size: 0.85rem;
-      font-weight: 600;
-      margin-top: 0.25rem;
+    }
+
+    // Darker than the grey captions above it and a hair larger: this one
+    // changes whether you press play, so it is not a footnote. Amber rather
+    // than red: it's information, not a warning.
+    .subtitled {
+      color: var(--mh-amber);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 0.4rem !important;
     }
   }
 
@@ -287,9 +290,17 @@ export default {
     display: grid;
     gap: 0.5rem;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
-    margin: 0 auto;
+    margin: 20px auto 0;
     max-width: 480px;
     width: 100%;
+
+    // Share is the one filled button here; Home and the request sit beside
+    // it in the quiet grey.
+    .request-movie.request-slot > .btn-request:first-child {
+      background: var(--mh-panel);
+      border-color: var(--mh-panel);
+      color: var(--mh-ink);
+    }
 
     .btn {
       font-size: 0.95rem;
@@ -318,22 +329,12 @@ export default {
       white-space: normal;
     }
 
-    // A plain white underlined link: the request purple's light tint was
-    // unreadable on this page's blue.
     .btn.request-movie__versions-link {
-      color: white;
       font-size: 0.85rem;
       overflow: visible;
       padding: 0.25rem 0.5rem;
       text-decoration: underline;
       width: auto;
-    }
-
-    // The panel's grey captions sit straight on the blue here.
-    .versions__lead,
-    .versions__other,
-    .versions__status:not(.versions__status--bad) {
-      color: rgba(255, 255, 255, 0.85);
     }
 
     // The explanation under the request button reads across the whole row.

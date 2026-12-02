@@ -1,27 +1,25 @@
 <template>
-  <div class="add-movie d-flex flex-wrap col-12 col-sm-4 col-md-3 col-lg-2 p-3">
-    <form class="col-12" @submit.prevent="addMovie">
-      <div class="input-group">
-        <input
-          class="form-control"
-          placeholder="search for title"
-          ref="addMovieTitle"
-          type="text"
-          v-model="movieTitle"
-        />
-        <button class="btn btn-success" type="submit" :disabled="!movieTitle">
-          <span v-if="loading">
-            <div class="spinner-border spinner-border-sm" role="status">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-          </span>
-          <span v-else>Search</span>
-        </button>
-      </div>
+  <div class="add-movie">
+    <form @submit.prevent="addMovie">
+      <!-- No Search button: return on the keyboard sends it (enterkeyhint
+           labels that key "search" on a phone). The spinner sits in the box
+           itself, where the typing was. -->
+      <input
+        class="form-control"
+        placeholder="Add a movie"
+        aria-label="Add a movie: type a title and press return"
+        ref="addMovieTitle"
+        type="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        v-model="movieTitle"
+      />
+      <span v-if="loading" class="add-movie__busy" role="status">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span class="visually-hidden">Searching</span>
+      </span>
     </form>
-    <div v-if="message" class="message px-3">
-      <p class="m-0">{{ message }}</p>
-    </div>
+    <p v-if="message" class="add-movie__message">{{ message }}</p>
   </div>
 </template>
 
@@ -38,6 +36,7 @@ export default {
   },
   methods: {
     async addMovie () {
+      if (!this.movieTitle || !this.movieTitle.trim() || this.loading) return;
       trackEvent('movie-added');
       this.loading = true;
 
@@ -48,7 +47,7 @@ export default {
         results = data.results || [];
       } catch (error) {
         console.error(error);
-        this.showMessage("The movie search didn't answer. Please try again.", 6000);
+        this.showMessage("The movie search didn't answer. Try again.", 6000);
         this.loading = false;
         return;
       }
@@ -73,7 +72,7 @@ export default {
 
       if (!choices.length) {
         this.showMessage(
-          `We couldn't find ${this.movieTitle}.`,
+          `Couldn't find ${this.movieTitle}.`,
           6000
         );
 
@@ -157,25 +156,43 @@ export default {
 
 <style lang="scss">
   .add-movie {
-    align-items: center;
-    display: flex;
-    justify-content: center;
     position: relative;
     width: 100%;
 
-    // Full width is right on a phone; on anything wider the search box
-    // turned into a runway.
     form {
-      @media (min-width: 576px) {
-        max-width: 420px;
-      }
+      position: relative;
     }
 
-    .message {
-      bottom: -12px;
-      color: white;
+    .form-control {
+      /* 16px keeps iOS from zooming the page when the box takes focus. */
+      font-size: 1rem;
+      height: 44px;
+      // The browser's own search-field chrome fights the house look.
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .add-movie__busy {
       position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    // Under the box, over whatever is below: it comes and goes, and the row
+    // should not jump when it does.
+    .add-movie__message {
+      background: var(--mh-frame);
+      border-radius: var(--mh-radius);
+      color: #fff;
+      font-size: 0.85rem;
       left: 0;
+      margin: 6px 0 0;
+      padding: 8px 12px;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      z-index: 5;
     }
   }
 </style>

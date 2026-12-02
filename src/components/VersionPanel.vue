@@ -161,9 +161,9 @@ export default {
   gap: 0.4rem;
   text-align: left;
 
-  &__status { font-size: 0.85rem; color: #ced4da; display: flex; gap: 0.4rem; align-items: center; }
-  &__status--bad { color: #ffc107; }
-  &__lead { font-size: 0.8rem; color: #adb5bd; }
+  &__status { font-size: 0.85rem; color: var(--mh-soft); display: flex; gap: 0.4rem; align-items: center; }
+  &__status--bad { color: var(--mh-amber); }
+  &__lead { font-size: 0.8rem; color: var(--mh-soft); }
   &__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
   &__item {
     width: 100%;
@@ -172,19 +172,19 @@ export default {
     gap: 0.1rem;
     padding: 0.45rem 0.6rem;
     border-radius: 8px;
-    border: 1px solid #495057;
-    background: #212529;
-    color: #f8f9fa;
+    border: 1.5px solid var(--mh-line);
+    background: #fff;
+    color: var(--mh-ink);
     text-align: left;
   }
-  &__item.is-chosen { border-color: #6f42c1; box-shadow: 0 0 0 2px #6f42c1; background: #2a2140; }
+  &__item.is-chosen { border-color: var(--mh-blue); box-shadow: 0 0 0 2px var(--mh-blue); background: var(--mh-blue-tint); }
   &__item--other { opacity: 0.7; }
   &__item--other.is-chosen { opacity: 1; }
   &__top { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; font-size: 0.9rem; }
   &__cut { background: #ffc107; color: #212529; border-radius: 4px; padding: 0 0.35rem; font-size: 0.75rem; font-weight: 700; }
-  &__title { font-size: 0.72rem; color: #adb5bd; word-break: break-word; }
-  &__meta { font-size: 0.72rem; color: #8b949e; }
-  &__blocked { font-size: 0.72rem; color: #ffc107; }
-  &__other { font-size: 0.75rem; color: #adb5bd; margin-top: 0.3rem !important; text-transform: uppercase; letter-spacing: 0.04em; }
+  &__title { font-size: 0.75rem; color: var(--mh-soft); word-break: break-word; }
+  &__meta { font-size: 0.75rem; color: var(--mh-soft); }
+  &__blocked { font-size: 0.75rem; color: var(--mh-amber); }
+  &__other { font-size: 0.85rem; font-weight: 700; color: var(--mh-ink); margin-top: 0.3rem !important; }
 }
 </style>

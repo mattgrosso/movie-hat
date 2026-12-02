@@ -55,7 +55,7 @@ Chart.register(...registerables);
 const INK = '#2f6fae';
 const ACCENT = '#c8791f';
 const GRID = 'rgba(0, 0, 0, 0.08)';
-const LABEL = '#5a6675';
+const LABEL = '#6b6862';
 
 // Shared chart furniture: recessive grid and axes, no legend for a lone
 // series, tooltips on by default (a chart you can touch should answer).
@@ -209,9 +209,13 @@ export default {
 
 <style lang="scss">
 .charts-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   // NO vertical padding here. Hat.vue puts the collapsing `.charts` class
   // on this very element, and padding survives `max-height: 0` — 8px of
@@ -220,24 +224,21 @@ export default {
   // margin instead, which the overflow clips properly.
 
   // Each chart in its own mat, like everything else in this app.
+  // Plain white cards, not frames: frames are for posters. One column on a
+  // phone, two across once there is room for them.
   .chart-card {
-    background: white;
-    border: 6px solid black;
+    background: #fff;
+    border: 1px solid var(--mh-line);
+    border-radius: var(--mh-radius);
     margin: 0;
-    padding: 12px 12px 8px;
-
-    &:last-child {
-      margin-bottom: 0.5rem;
-    }
+    padding: 14px 14px 10px;
 
     figcaption {
-      color: #1d2430;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      margin-bottom: 8px;
-      text-align: center;
-      text-transform: uppercase;
+      color: var(--mh-ink);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
     }
 
     .plot {

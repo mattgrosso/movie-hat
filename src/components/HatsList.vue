@@ -1,6 +1,6 @@
 <template>
   <div class="hats col-12 px-3 mb-5">
-    <div v-if="message" class="message px-3 text-white">
+    <div v-if="message" class="message px-3">
       <p class="m-0">{{ message }}</p>
     </div>
     <div v-if="loading" class="loading d-flex justify-content-center my-5">
@@ -11,27 +11,20 @@
     <div v-if="!loading" class="hats-list">
       <ul v-if="sortedMemberHats.length" class="p-0 m-0">
         <li class="card my-3" v-for="(hat, hatIndex) in sortedMemberHats" :key="hatIndex">
-          <div class="card-header d-flex justify-content-between">
-            <button v-if="canDelete(hat)" class="btn btn-danger ms-1" title="Delete hat" data-bs-toggle="modal" data-bs-target="#deleteHatModal" @click="deleteHatTarget = hat">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
-              </svg>
-            </button>
-            <button v-else class="btn btn-outline-danger ms-1" title="Leave hat" data-bs-toggle="modal" data-bs-target="#leaveHatModal" @click="leaveHatTarget = hat">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-right" viewBox="0 0 16 16">
-                <path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/>
-                <path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/>
-              </svg>
-            </button>
-            <button class="btn btn-primary" @click="goToHat(hat)">{{hat.title}}</button>
+          <!-- The name, and one button that opens it. Deleting or leaving
+               used to be a red button right beside it; it is a line of text
+               at the foot of the card now, well away from the thing you tap
+               every day. -->
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="hat-name m-0">{{hat.title}}</h2>
+            <button class="btn btn-primary flex-shrink-0" @click="goToHat(hat)">Open</button>
           </div>
           <div class="card-body p-3">
-            <p class="card-subtitle text-muted">Members</p>
+            <p class="hat-section m-0">Who's in it</p>
             <ul class="list-group list-group-flush mb-3">
               <li class="member list-group-item d-flex" v-for="(member, memberIndex) in hat.members" :key="memberIndex">
-                <div class="col-8">{{member}}</div>
-                <div class="col-4 d-flex justify-content-end">
+                <div class="member-email">{{member}}</div>
+                <div class="d-flex justify-content-end flex-shrink-0">
                   <a class="text-decoration-none" target="_blank" :href="`mailto:${member}?subject=Join%20my%20movie%20hat&body=I've%20added%20you%20to%20my%20movie%20hat%20so%20we%20can%20decide%20what%20to%20watch%20together.%20You%20can%20visit%20movie-hat.com%20to%20see%20our%20hat%20and%20to%20add%20movies%20to%20it.`">
                     Send invite
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16">
@@ -41,8 +34,8 @@
                 </div>
               </li>
             </ul>
-            <div class="input-group input-group-sm col-8">
-              <input :ref="`newMemberInput${hatIndex}`" type="text" class="form-control" placeholder="Add Member" aria-label="Add Member" aria-describedby="add-member-button">
+            <div class="input-group col-8">
+              <input :ref="`newMemberInput${hatIndex}`" type="email" class="form-control" placeholder="Add someone by email" aria-label="Add someone by email" aria-describedby="add-member-button">
               <button class="btn btn-secondary" type="button" id="add-member-button" @click="addNewMemberTo(hat, hatIndex)">Add</button>
             </div>
 
@@ -67,7 +60,7 @@
                 </label>
               </div>
               <p v-if="!deviceSubscribedHere" class="hat-notifications-hint text-muted mt-1 mb-0">
-                Tap the bell at the top of the screen to get notifications on this device.
+                Turn on Draw notifications in the menu to get them on this device.
               </p>
             </div>
 
@@ -76,38 +69,47 @@
                  want it. -->
             <div class="mirror-feed mt-3">
               <button class="btn btn-link btn-sm p-0 mirror-feed-toggle" :aria-expanded="String(openMirrorFeedFor === hat.subKey)" @click="toggleMirrorFeed(hat)">
-                Magic Mirror
+                Magic Mirror feed
               </button>
               <div v-if="openMirrorFeedFor === hat.subKey" class="mirror-feed-body mt-2">
                 <p class="mirror-feed-blurb text-muted mb-2">
-                  Publishes just this hat's most recent pick — its title and poster — so a wall display can show it without signing in. The rest of the hat stays private.
+                  Shares this hat's latest pick (title and poster) so a wall display can show it without signing in. The rest of the hat stays private.
                 </p>
-                <button v-if="!hat.mirrorFeedKey" class="btn btn-outline-secondary btn-sm" :disabled="enablingMirrorFeed" @click="enableMirrorFeed(hat)">
+                <button v-if="!hat.mirrorFeedKey" class="btn btn-secondary btn-sm" :disabled="enablingMirrorFeed" @click="enableMirrorFeed(hat)">
                   {{ enablingMirrorFeed ? 'Turning it on…' : 'Turn on the mirror feed' }}
                 </button>
                 <template v-else>
                   <input class="form-control form-control-sm mirror-feed-url mb-2" readonly :value="mirrorFeedUrlFor(hat)" @focus="$event.target.select()">
-                  <button class="btn btn-outline-secondary btn-sm" @click="copyMirrorFeedUrl(hat)">Copy URL</button>
-                  <p class="mirror-feed-hint text-muted mt-2 mb-0">Anyone with this URL can see the latest pick. Republished whenever you draw.</p>
+                  <button class="btn btn-secondary btn-sm" @click="copyMirrorFeedUrl(hat)">Copy link</button>
+                  <p class="mirror-feed-hint text-muted mt-2 mb-0">Anyone with this link can see the latest pick. It updates when you draw.</p>
                 </template>
               </div>
+            </div>
+
+            <div class="hat-leave mt-3">
+              <button v-if="canDelete(hat)" class="btn btn-link btn-sm p-0" data-bs-toggle="modal" data-bs-target="#deleteHatModal" @click="deleteHatTarget = hat">
+                Delete this hat
+              </button>
+              <button v-else class="btn btn-link btn-sm p-0" data-bs-toggle="modal" data-bs-target="#leaveHatModal" @click="leaveHatTarget = hat">
+                Leave this hat
+              </button>
             </div>
           </div>
         </li>
       </ul>
       <div v-else class="card mb-3">
         <div class="card-body">
-          <p>It looks like you're not a member of any hats yet.</p>
-          <p>You should make a new one or ask a friend to add you to theirs.</p>
-          <button class="btn btn-outline-secondary btn-sm" @click="$router.push('/tutorial')">
-            How does this work?
+          <p>You're not in any hats yet.</p>
+          <p>Make one, or ask a friend to add you to theirs.</p>
+          <button class="btn btn-secondary btn-sm" @click="$router.push('/tutorial')">
+            How it works
           </button>
         </div>
       </div>
     </div>
     <div v-if="!loading" class="button-wrapper d-flex justify-content-end">
-      <button class="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#newHatModal">
-        Add New Hat
+      <button class="btn btn-secondary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#newHatModal">
+        New hat
       </button>
     </div>
 
@@ -116,14 +118,14 @@
       <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
           <div class="modal-header">
-            <h1 class="modal-title fs-5" id="newHatModalLabel">Create New Hat</h1>
+            <h1 class="modal-title fs-5" id="newHatModalLabel">New hat</h1>
             <button ref="closeNewHatModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
           </div>
           <div class="modal-body" @keyup.enter="clickAddHatModalButton">
             <input
               ref="newHatTitleInput"
               class="form-control"
-              placeholder="Hat Title"
+              placeholder="Name it"
               type="text"
               v-model="newHatTitle"
             />
@@ -133,7 +135,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button ref="addHatButton" type="button" class="btn btn-primary" @click="addHat">Add Hat</button>
+            <button ref="addHatButton" type="button" class="btn btn-primary" @click="addHat">Create hat</button>
           </div>
         </div>
       </div>
@@ -147,7 +149,7 @@
             <button ref="closeLeaveHatModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
           </div>
           <div class="modal-body">
-            <p>The hat and its movies stay with the other members — you just won't see it anymore. A member can always add you back.</p>
+            <p>The hat and its movies stay with everyone else. You won't see it any more, and anyone in it can add you back.</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -165,7 +167,7 @@
             <button ref="closeDeleteHatModal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
           </div>
           <div class="modal-body" @keyup.enter="clickDeleteHatModalButton">
-            <p>Are you sure? This can't be undone.</p>
+            <p>This deletes the hat and every movie in it, for everyone. It can't be undone.</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -645,6 +647,8 @@ export default {
 
 <style lang="scss">
   .hats {
+    padding-top: 12px;
+
     // Reading a members list across a whole desktop screen is a chore;
     // phones keep the full width they always had.
     @media (min-width: 768px) {
@@ -652,44 +656,95 @@ export default {
       margin: 0 auto;
     }
 
+    .message {
+      color: var(--mh-ink);
+    }
+
     .hats-list {
+      .card-header {
+        border-bottom-color: var(--mh-line);
+        gap: 12px;
+        padding: 14px 16px;
+      }
+
+      .hat-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .hat-section {
+        color: var(--mh-soft);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
       .member {
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        padding-left: 0;
+        padding-right: 0;
+
+        .member-email {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
         a {
-          font-size: 0.75rem;
+          font-size: 0.85rem;
+          font-weight: 700;
+          white-space: nowrap;
         }
       }
 
       .hat-notifications {
-        border-top: 1px solid #e6e6e6;
+        border-top: 1px solid var(--mh-line);
         padding-top: 0.75rem;
 
         .form-check-label {
-          font-size: 0.8rem;
+          font-size: 0.9rem;
         }
 
         .hat-notifications-hint {
-          font-size: 0.72rem;
+          font-size: 0.8rem;
         }
       }
 
       .mirror-feed {
-        border-top: 1px solid #e6e6e6;
+        border-top: 1px solid var(--mh-line);
         padding-top: 0.75rem;
 
         .mirror-feed-toggle {
-          font-size: 0.8rem;
+          font-size: 0.9rem;
           text-decoration: none;
         }
 
         .mirror-feed-blurb,
         .mirror-feed-hint {
-          font-size: 0.72rem;
+          font-size: 0.8rem;
         }
 
-        // The URL is long and has no break opportunities; a phone gets a
+        // The link is long and has no break opportunities; a phone gets a
         // field it can scroll rather than a card that overflows.
         .mirror-feed-url {
-          font-size: 0.7rem;
+          font-size: 0.75rem;
+        }
+      }
+
+      // The way out of a hat: last thing on the card, in the red only
+      // deleting uses, and no bigger than a line of text.
+      .hat-leave {
+        border-top: 1px solid var(--mh-line);
+        padding-top: 0.75rem;
+
+        .btn-link {
+          --bs-btn-color: var(--mh-red);
+          --bs-btn-hover-color: var(--mh-red-dark);
+          --bs-btn-active-color: var(--mh-red-dark);
+          font-size: 0.9rem;
+          text-decoration: none;
         }
       }
     }

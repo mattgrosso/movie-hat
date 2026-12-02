@@ -20,11 +20,11 @@
             <span class="access-requests__when">asked {{ ago(person.requestedAt) }}</span>
           </div>
           <div class="access-requests__actions">
-            <button type="button" class="btn btn-sm btn-success" :disabled="busy === person.uid" @click="decide(person, 'approved')">
+            <button type="button" class="btn btn-sm btn-primary" :disabled="busy === person.uid" @click="decide(person, 'approved')">
               Approve
             </button>
-            <button type="button" class="btn btn-sm btn-outline-light" :disabled="busy === person.uid" @click="decide(person, 'denied')">
-              No
+            <button type="button" class="btn btn-sm btn-secondary" :disabled="busy === person.uid" @click="decide(person, 'denied')">
+              Deny
             </button>
           </div>
         </li>
@@ -48,7 +48,7 @@
             </span>
             <button
               type="button"
-              class="btn btn-sm btn-outline-light"
+              class="btn btn-sm btn-secondary"
               :disabled="busy === person.uid"
               @click="decide(person, person.status === 'approved' ? 'denied' : 'approved')"
             >{{ person.status === 'approved' ? 'Revoke' : 'Let in' }}</button>
@@ -149,28 +149,26 @@ export default {
   padding: 1rem 1rem 4rem;
 
   &__title {
-    color: white;
+    color: var(--mh-ink);
     font-size: 1.25rem;
     margin-bottom: 0.25rem;
   }
 
   &__blurb {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--mh-soft);
     font-size: 0.8rem;
     line-height: 1.5;
     margin-bottom: 1.25rem;
 
-    a { color: white; }
+    a { color: var(--mh-ink); }
   }
 
   &__section { margin-bottom: 2rem; }
 
   &__heading {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--mh-soft);
     font-size: 0.72rem;
-    letter-spacing: 0.08em;
     margin-bottom: 0.5rem;
-    text-transform: uppercase;
   }
 
   &__list {
@@ -181,7 +179,7 @@ export default {
 
   &__row {
     align-items: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: 1px solid var(--mh-line);
     display: flex;
     gap: 0.75rem;
     padding: 0.75rem 0;
@@ -202,7 +200,7 @@ export default {
   }
 
   &__name {
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.92rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -211,7 +209,7 @@ export default {
 
   &__email,
   &__when {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--mh-soft);
     font-size: 0.72rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -226,30 +224,30 @@ export default {
   }
 
   &__status {
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.75rem;
 
-    &.is-denied { color: rgba(255, 255, 255, 0.65); }
+    &.is-denied { color: var(--mh-soft); }
   }
 
   &__empty,
   &__note {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--mh-soft);
     font-size: 0.8rem;
     line-height: 1.5;
   }
 
   &__note {
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: 1px solid var(--mh-line);
     font-size: 0.72rem;
     margin-top: 2rem;
     padding-top: 1rem;
 
-    code { color: white; }
+    code { color: var(--mh-ink); }
   }
 
   &__error {
-    color: #ffe08a;
+    color: var(--mh-amber);
     font-size: 0.85rem;
   }
 }

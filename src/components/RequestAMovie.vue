@@ -2,8 +2,8 @@
   <div class="request-a-movie">
     <h2 class="request-a-movie__title">Movie requests</h2>
     <p class="request-a-movie__blurb">
-      Search for anything and ask the Mac mini to add it to Plex. Nothing here
-      touches a hat.
+      Search for a movie and ask the Mac mini to add it to Plex. This doesn't
+      touch any hat.
     </p>
 
     <!-- Where the "ready to watch" notification lands (?ready=<tmdbId>). It
@@ -15,7 +15,7 @@
       <p class="request-a-movie__ready-title">
         {{ readyHeadline(readyRow) }}
       </p>
-      <a :href="plexHref" class="btn btn-lg request-a-movie__plex" @click="leaveForPlex">▶ Watch in Plex</a>
+      <a :href="plexHref" class="btn btn-lg request-a-movie__plex" @click="leaveForPlex">Watch in Plex</a>
       <p class="request-a-movie__ready-hint">Opens Plex. It's under Recently Added.</p>
     </section>
 
@@ -25,14 +25,14 @@
           v-model="query"
           class="form-control"
           type="search"
-          placeholder="search for title"
+          placeholder="Find a movie"
           aria-label="Search for a movie to request"
           autocomplete="off"
           enterkeyhint="search"
           @focus="guardTyping"
           @blur="stopGuardingTyping"
         >
-        <button class="btn btn-success" type="submit" :disabled="!query.trim() || searching">
+        <button class="btn btn-primary" type="submit" :disabled="!query.trim() || searching">
           <span v-if="searching" class="spinner-border spinner-border-sm" role="status">
             <span class="visually-hidden">Searching…</span>
           </span>
@@ -47,10 +47,9 @@
          arrives, and nobody is ever told. Points at the header bell rather
          than adding a second control that does the same thing. -->
     <p v-if="awaiting.length && !pushOn" class="request-a-movie__nudge">
-      <span aria-hidden="true">🔔</span>
       {{ awaiting.length === 1 ? 'Your movie is' : `${awaiting.length} of your movies are` }}
-      still downloading, and notifications are off on this device — tap the
-      bell at the top to be told when {{ awaiting.length === 1 ? 'it lands' : 'they land' }}.
+      still downloading, and notifications are off on this device. Turn on
+      Draw notifications in the menu to hear when {{ awaiting.length === 1 ? "it's ready" : "they're ready" }}.
     </p>
 
     <p v-if="error" class="request-a-movie__error">{{ error }}</p>
@@ -63,7 +62,7 @@
     <ul v-if="results.length" class="movie-results">
       <li v-for="movie in results" :key="movie.id" class="movie-results__item">
         <img v-if="movie.poster" :src="movie.poster" alt="" class="movie-results__poster" loading="lazy">
-        <div v-else class="movie-results__poster movie-results__poster--none" aria-hidden="true">🎬</div>
+        <div v-else class="movie-results__poster movie-results__poster--none" aria-hidden="true"></div>
         <div class="movie-results__body">
           <h3 class="movie-results__name">
             {{ movie.title }}
@@ -412,19 +411,20 @@ export default {
   padding: 1rem 1rem 4rem;
 
   &__title {
-    color: white;
+    color: var(--mh-ink);
     font-size: 1.25rem;
+    font-weight: 800;
     margin-bottom: 0.25rem;
   }
 
   &__blurb {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--mh-soft);
     font-size: 0.8rem;
     margin-bottom: 1rem;
   }
 
   &__ready {
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--mh-panel);
     border-radius: 10px;
     margin-bottom: 1rem;
     padding: 1rem;
@@ -435,7 +435,7 @@ export default {
   &__ready-close {
     background: none;
     border: 0;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--mh-soft);
     font-size: 1rem;
     line-height: 1;
     padding: 0.5rem;
@@ -445,7 +445,7 @@ export default {
   }
 
   &__ready-title {
-    color: white;
+    color: var(--mh-ink);
     font-size: 1.05rem;
     font-weight: 600;
     margin-bottom: 0.75rem;
@@ -464,13 +464,13 @@ export default {
   }
 
   &__ready-hint {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--mh-soft);
     font-size: 0.75rem;
     margin: 0.5rem 0 0;
   }
 
   &__error {
-    color: #ffe08a;
+    color: var(--mh-amber);
     font-size: 0.85rem;
     margin-top: 0.75rem;
   }
@@ -478,7 +478,7 @@ export default {
   &__back {
     background: none;
     border: none;
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.85rem;
     margin-top: 0.75rem;
     padding: 0.25rem 0;
@@ -486,9 +486,9 @@ export default {
   }
 
   &__nudge {
-    background: rgba(0, 0, 0, 0.22);
+    background: var(--mh-panel);
     border-radius: 8px;
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.78rem;
     line-height: 1.5;
     margin: 0.85rem 0 0;
@@ -496,7 +496,7 @@ export default {
   }
 
   &__empty {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--mh-soft);
     font-size: 0.9rem;
     margin-top: 1.5rem;
     text-align: center;
@@ -507,11 +507,10 @@ export default {
   }
 
   &__mine-title {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    color: var(--mh-ink);
+    font-size: 1rem;
+    font-weight: 800;
     margin-bottom: 0.5rem;
-    text-transform: uppercase;
   }
 
   &__mine-list {
@@ -522,7 +521,7 @@ export default {
 
   &__mine-row {
     align-items: baseline;
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: 1px solid var(--mh-line);
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -532,7 +531,7 @@ export default {
 
   // Full width under the name and state; wraps onto its own line.
   &__mine-bar {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--mh-line);
     border-radius: 2px;
     display: block;
     flex-basis: 100%;
@@ -541,17 +540,17 @@ export default {
     overflow: hidden;
 
     span {
-      background: #8fd19e;
+      background: #4f9b6a;
       display: block;
       height: 100%;
     }
 
-    &.is-held span { background: rgba(255, 255, 255, 0.5); }
+    &.is-held span { background: var(--mh-edge); }
   }
 
   &__mine-cancel {
     align-items: center;
-    color: white;
+    color: var(--mh-ink);
     display: flex;
     flex-basis: 100%;
     flex-wrap: wrap;
@@ -566,37 +565,37 @@ export default {
   // dark tint as the nudge box; "Yes, cancel" is solid white so the step
   // that does something stands out; "Keep it" is a plain white link.
   &__mine-chip {
-    background: rgba(0, 0, 0, 0.22);
+    background: var(--mh-panel);
     border: 0;
-    border-radius: 999px;
-    color: white;
+    border-radius: var(--mh-radius);
+    color: var(--mh-ink);
     font-size: 0.75rem;
     padding: 0.25rem 0.7rem;
 
-    &:active { background: rgba(0, 0, 0, 0.35); }
+    &:active { background: var(--mh-line); }
   }
 
   &__mine-link {
     background: none;
     border: 0;
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.78rem;
     padding: 0.25rem 0;
     text-decoration: underline;
   }
 
   &__mine-yes {
-    background: white;
+    background: var(--mh-ink);
     border: 0;
-    border-radius: 999px;
-    color: #1f1f1f;
+    border-radius: var(--mh-radius);
+    color: #fff;
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.25rem 0.75rem;
   }
 
   &__mine-error {
-    color: #ffe08a;
+    color: var(--mh-amber);
     flex-basis: 100%;
     font-size: 0.75rem;
     margin: 0;
@@ -604,25 +603,25 @@ export default {
   }
 
   &__mine-name {
-    color: white;
+    color: var(--mh-ink);
     font-size: 0.9rem;
   }
 
   &__mine-who {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--mh-soft);
     font-size: 0.75rem;
     margin-left: 0.4rem;
   }
 
   &__mine-state {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--mh-soft);
     flex: none;
     font-size: 0.75rem;
 
     &.is-added,
-    &.is-exists { color: #d4f5dd; }
+    &.is-exists { color: var(--mh-green); }
 
-    &.is-error { color: #ffd7d7; }
+    &.is-error { color: var(--mh-red); }
   }
 
   .movie-results {
@@ -631,7 +630,7 @@ export default {
     padding: 0;
 
     &__item {
-      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      border-top: 1px solid var(--mh-line);
       display: grid;
       gap: 0.9rem;
       grid-template-columns: 92px 1fr;
@@ -646,7 +645,7 @@ export default {
       &--none {
         align-items: center;
         aspect-ratio: 2 / 3;
-        background: rgba(255, 255, 255, 0.2);
+        background: var(--mh-line);
         display: flex;
         font-size: 1.6rem;
         justify-content: center;
@@ -661,20 +660,20 @@ export default {
     }
 
     &__name {
-      color: white;
+      color: var(--mh-ink);
       font-size: 1rem;
       font-weight: 600;
       margin: 0;
     }
 
     &__year {
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--mh-soft);
       font-weight: 400;
       margin-left: 0.35rem;
     }
 
     &__overview {
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--mh-soft);
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
@@ -688,7 +687,7 @@ export default {
   // The shared button assumes a dark page; Movie Hat's is blue. Only the
   // two muted text colours need adjusting — the button itself already reads.
   .request-movie__note {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--mh-soft);
   }
 }
 </style>

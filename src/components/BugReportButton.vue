@@ -49,10 +49,10 @@
            for something still sitting in localStorage is a lie the reporter
            has no way to catch. -->
       <p v-else-if="queuedOffline" class="bug-report-panel__sent">
-        Saved — it&rsquo;ll send when you&rsquo;re back online.
+        Saved. It&rsquo;ll send when you&rsquo;re back online.
       </p>
       <p v-else class="bug-report-panel__sent">
-        Sent — thanks!
+        Sent. Thanks!
       </p>
     </div>
   </div>

@@ -1,27 +1,32 @@
 <template>
   <div class="history">
-    <div class="sort-by-options col-12 col-sm-4 col-md-3 col-lg-2 p-3">
-      <label>Sort by:</label>
-      <select
-        class="form-select"
-        aria-label="Default select example"
-        v-model="selectedSort"
-      >
-        <option value="watch_order">Watch Order</option>
-        <option value="title">Title</option>
-        <option value="cinema_release_date">Cinema Release Date</option>
-      </select>
-      <div class="sort-order" @click="toggleSortOrder">
-        <div v-if="sortOrder !== 'ascending'" class="descending">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-sort-down-alt" viewBox="0 0 16 16">
+    <!-- One line: what this wall is, and how it is ordered. It was a
+         "Sort by:" label over a full-width box. -->
+    <div class="history-head">
+      <h2 class="mh-title">Drawn so far</h2>
+      <div class="history-sort">
+        <select
+          class="form-select form-select-sm"
+          aria-label="Order drawn movies by"
+          v-model="selectedSort"
+        >
+          <option value="watch_order">Watch order</option>
+          <option value="title">Title</option>
+          <option value="cinema_release_date">Release date</option>
+        </select>
+        <button
+          type="button"
+          class="sort-order"
+          :aria-label="sortOrder === 'ascending' ? 'Reverse the order' : 'Put the order back'"
+          @click="toggleSortOrder"
+        >
+          <svg v-if="sortOrder !== 'ascending'" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-sort-down-alt" viewBox="0 0 16 16">
             <path d="M3.5 3.5a.5.5 0 0 0-1 0v8.793l-1.146-1.147a.5.5 0 0 0-.708.708l2 1.999.007.007a.497.497 0 0 0 .7-.006l2-2a.5.5 0 0 0-.707-.708L3.5 12.293V3.5zm4 .5a.5.5 0 0 1 0-1h1a.5.5 0 0 1 0 1h-1zm0 3a.5.5 0 0 1 0-1h3a.5.5 0 0 1 0 1h-3zm0 3a.5.5 0 0 1 0-1h5a.5.5 0 0 1 0 1h-5zM7 12.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 0-1h-7a.5.5 0 0 0-.5.5z"/>
           </svg>
-        </div>
-        <div v-if="sortOrder === 'ascending'" class="ascending">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-sort-up-alt" viewBox="0 0 16 16">
+          <svg v-else xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-sort-up-alt" viewBox="0 0 16 16">
             <path d="M3.5 13.5a.5.5 0 0 1-1 0V4.707L1.354 5.854a.5.5 0 1 1-.708-.708l2-1.999.007-.007a.498.498 0 0 1 .7.006l2 2a.5.5 0 1 1-.707.708L3.5 4.707V13.5zm4-9.5a.5.5 0 0 1 0-1h1a.5.5 0 0 1 0 1h-1zm0 3a.5.5 0 0 1 0-1h3a.5.5 0 0 1 0 1h-3zm0 3a.5.5 0 0 1 0-1h5a.5.5 0 0 1 0 1h-5zM7 12.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 0-1h-7a.5.5 0 0 0-.5.5z"/>
           </svg>
-        </div>
+        </button>
       </div>
     </div>
     <ul>
@@ -46,7 +51,7 @@
           @keydown.enter.prevent="toggleDetails(movie)"
           @keydown.space.prevent="toggleDetails(movie)"
         >
-          <span class="draw-band text-white my-1 text-center">({{drawRank(movie)}} drawn)</span>
+          <span class="draw-band">{{drawRank(movie)}} drawn</span>
           <img
             v-if="movie.poster_path"
             v-lazy="`https://image.tmdb.org/t/p/w342${movie.poster_path}`"
@@ -59,8 +64,8 @@
             align="center"
           >
           <div v-if="movie.addedBy || movie.note" class="caption">
-            <p v-if="movie.addedBy && movie.note">"{{movie.note}}" <br>- {{movie.addedBy}}</p>
-            <p v-else-if="movie.addedBy">Added by: {{movie.addedBy}}</p>
+            <p v-if="movie.addedBy && movie.note">"{{movie.note}}" <br>{{movie.addedBy}}</p>
+            <p v-else-if="movie.addedBy">Added by {{movie.addedBy}}</p>
             <p v-else-if="movie.note">"{{movie.note}}"</p>
           </div>
         </div>
@@ -82,7 +87,7 @@
                 <dd>{{ row.value }}</dd>
               </template>
             </dl>
-            <p v-else class="poster-details-empty">Nothing more is known about this one.</p>
+            <p v-else class="poster-details-empty">No details for this one.</p>
             <WhereToWatch
               :movie="movie"
               :request-row="requests ? (requests[movie.id] || null) : undefined"
@@ -304,32 +309,47 @@ export default {
 
 <style lang="scss">
 .history {
-  .sort-by-options {
+  .history-head {
+    align-items: center;
     display: flex;
-    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 28px 16px 4px;
+  }
 
-    label {
-      width: 100%;
-    }
+  .history-sort {
+    align-items: center;
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
 
+    // Reads as a line of text you can change, not a second search box.
     select {
-      width: calc(100% - 50px);
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--mh-soft);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding-left: 8px;
+      text-align: right;
+      width: auto;
     }
 
     .sort-order {
-      width: 50px;
-      display: flex;
       align-items: center;
+      background: none;
+      border: 0;
+      color: var(--mh-soft);
+      display: flex;
+      height: 40px;
       justify-content: center;
-      cursor: pointer;
+      margin-right: -8px;
+      padding: 0;
+      width: 40px;
 
       svg {
-        height: 24px;
-        width: 24px;
-
-        path {
-          fill: white;
-        }
+        height: 22px;
+        width: 22px;
       }
     }
   }
@@ -360,8 +380,8 @@ export default {
         width: 100%;
       }
 
-      // Over the poster, inside the mat: the frame's 12px border plus its
-      // 24px padding is where the picture starts, so the overlay starts
+      // Over the poster, inside the mat: the frame's 10px border plus its
+      // 14px padding is where the picture starts, so the overlay starts
       // there too and the white mat still frames it. Dark glass with white
       // text; it scrolls when a small desktop poster can't hold it all.
       .poster-details {
@@ -370,7 +390,7 @@ export default {
         background: rgba(0, 0, 0, 0.82);
         color: white;
         cursor: pointer;
-        inset: 36px;
+        inset: 24px;
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: 16px 16px 14px;
@@ -386,7 +406,7 @@ export default {
           overflow-wrap: anywhere;
         }
 
-        // Two columns: small-caps labels, the facts beside them.
+        // Two columns: quiet labels, the facts beside them.
         .poster-details-rows {
           column-gap: 0.6rem;
           display: grid;
@@ -396,11 +416,9 @@ export default {
 
           dt {
             color: rgba(255, 255, 255, 0.7);
-            font-size: 0.6rem;
+            font-size: 0.75rem;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            line-height: 1.9;
-            text-transform: uppercase;
+            line-height: 1.5;
           }
 
           dd {
@@ -467,13 +485,12 @@ export default {
       // "I don't like how all of these new dibs have the black frame... only
       // the poster should be framed"). Same root cause as the rotated band.
       .poster-frame > .poster {
-        background: white;
-        border: 12px solid black;
-        box-shadow: inset 0px 0px 9px 0px #424242;
+        background: #fff;
+        border: 10px solid var(--mh-frame);
         cursor: pointer;
         display: block;
         overflow: hidden;
-        padding: 24px;
+        padding: 14px;
         position: relative;
         text-decoration: none;
         width: 100%;
@@ -485,15 +502,18 @@ export default {
         // sliver (bug report -P1gchJKgU6aoUrymFOb). Keyed to the band itself
         // now, so nothing new inside a card can inherit it.
         .draw-band {
-          background: black;
-          border: 3px solid white;
-          box-shadow: 0px 0px 4px 0px #424242;
-          font-size: 0.6rem;
-          left: -40px;
-          padding: 4px 36px;
+          background: var(--mh-frame);
+          border: 2px solid #fff;
+          color: #fff;
+          font-size: 0.65rem;
+          font-weight: 700;
+          left: -44px;
+          padding: 4px 0;
           position: absolute;
-          top: 10px;
+          text-align: center;
+          top: 14px;
           transform: rotate(-45deg);
+          width: 140px;
         }
 
         img {
@@ -501,11 +521,12 @@ export default {
         }
 
         .caption {
-          padding: 16px 0 0;
+          padding: 12px 0 0;
 
           p {
-            color: black;
-            font-size: 0.5rem;
+            color: var(--mh-ink);
+            font-size: 0.7rem;
+            font-weight: 500;
             text-align: center;
             margin: 0;
           }

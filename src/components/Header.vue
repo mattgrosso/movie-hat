@@ -1,33 +1,73 @@
 <template>
   <div class="header-wrapper">
-    <!-- The top row: one menu on the left, the hat on the right (swapped
-         from hat-left on request, 2026-10-11). It used to
-         be a row of separate icon pills (account, bell, access, request,
-         peek) beside the hat name, which on a phone read as lopsided once
-         the email pill shrank to an icon (bug report, 2026-10-09). Every
-         one of those now lives in this menu, each shown to exactly the
-         people who saw its pill. -->
-    <div class="user-and-hat-pills d-flex justify-content-between align-items-center">
+    <!-- The gallery wall (2026-12-02). Nothing sits above the logo any more:
+         Matt, of the black pills that used to be up there, "I don't like the
+         buttons above the banner". The menu is the three lines in the row
+         under the logo; the hat's name and the bug button are inside it.
+
+         This strip is all that stays pinned. iOS 26+ fades whatever passes
+         under the top edge of an installed web app; a solid strip the colour
+         of the wall, as tall as the status bar, gives the fade something
+         plain to sit on while the page scrolls underneath. -->
+    <div class="top-edge" aria-hidden="true"></div>
+    <div class="header">
+      <h1 @click="$router.push('/');">
+        <span>
+          Movie Hat
+        </span>
+      </h1>
+      <span class="build-stamp" role="button" title="Tap to reload" @click="reloadApp">{{ refreshing ? 'reloading…' : buildStamp }}</span>
+    </div>
+    <!-- One row under the logo. The home screen puts its search box in the
+         left of it (Hat.vue teleports it into #header-lead); every other
+         screen gets a way home there instead. -->
+    <div class="under-logo">
+      <div id="header-lead" class="under-logo__lead">
+        <button
+          v-if="$store.state.email && !isHome"
+          type="button"
+          class="under-logo__home"
+          @click="$router.push('/')"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+          </svg>
+          Home
+        </button>
+      </div>
       <div v-if="$store.state.email" class="header-menu dropdown">
         <button
           type="button"
-          class="header-menu__toggle badge rounded-pill text-bg-dark border-0"
+          class="header-menu__toggle"
           data-bs-toggle="dropdown"
           aria-expanded="false"
           :aria-label="pendingAccessCount ? `Menu, ${pendingAccessCount} waiting to be let in` : 'Menu'"
         >
           <!-- Inline, because bootstrap-icons is installed but its CSS is
                never imported. -->
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
             <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
           </svg>
           <!-- Somebody is waiting on Movie Requests: the alert the access
                pill's count used to carry, now that the pill is folded away. -->
           <span v-if="pendingAccessCount" class="header-menu__dot"></span>
         </button>
-        <ul class="dropdown-menu">
+        <ul class="dropdown-menu dropdown-menu-end">
+          <!-- The hat's name used to be a pill in the top row. It opens the
+               hat list, so it reads as that: the name, and what a tap does. -->
           <li>
-            <span class="dropdown-item-text small text-body-secondary text-break">Signed in as {{ $store.state.email }}</span>
+            <button type="button" class="dropdown-item header-menu__hat" @click="$router.push('/hat-list')">
+              <span class="header-menu__hat-name">{{ $store.state.movieHatTitle || 'Your hats' }}</span>
+              <span v-if="$store.state.movieHatTitle" class="header-menu__hint">Switch hats</span>
+            </button>
+          </li>
+          <li v-if="$store.state.movieHatTitle">
+            <button type="button" class="dropdown-item" @click="$router.push('/stats')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-graph-up" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0Zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07Z"/>
+              </svg>
+              Stats
+            </button>
           </li>
           <li><hr class="dropdown-divider"></li>
           <!-- Draw notifications (2026-08-28). Subscribes THIS device to a
@@ -48,7 +88,8 @@
               <svg v-else xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-bell" viewBox="0 0 16 16">
                 <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/>
               </svg>
-              {{ pushOn ? 'Draw notifications: on' : 'Draw notifications: off' }}
+              Draw notifications
+              <span class="header-menu__hint">{{ pushOn ? 'On' : 'Off' }}</span>
             </button>
           </li>
           <!-- "Request a movie": search all of TMDb and ask for a download,
@@ -90,7 +131,23 @@
               Peek in the hat
             </button>
           </li>
+          <!-- The bug button used to be a round black button in the top row.
+               It is a menu line now (2026-12-02, the quieter top); the panel
+               itself is still BugReportButton's, opened through its own
+               hidden button below. -->
+          <li>
+            <button type="button" class="dropdown-item" @click="reportBug">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-bug-fill" viewBox="0 0 16 16">
+                <path d="M4.978.855a.5.5 0 1 0-.956.29l.41 1.352A5 5 0 0 0 3 6h10a5 5 0 0 0-1.432-3.503l.41-1.352a.5.5 0 1 0-.956-.29l-.291.956Q9.1 1 8 1q-1.1 0-2.113.311z"/>
+                <path d="M13 6v1H8.5v8.975A5 5 0 0 0 13 11h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 1 0 1 0v-.5a1.5 1.5 0 0 0-1.5-1.5H13V9h1.5a.5.5 0 0 0 0-1H13V7h.5A1.5 1.5 0 0 0 15 5.5V5a.5.5 0 0 0-1 0v.5a.5.5 0 0 1-.5.5zm-5.5 9.975V7H3V6h-.5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 0-1 0v.5A1.5 1.5 0 0 0 2.5 7H3v1H1.5a.5.5 0 0 0 0 1H3v1h-.5A1.5 1.5 0 0 0 1 11.5v.5a.5.5 0 1 0 1 0v-.5a.5.5 0 0 1 .5-.5H3a5 5 0 0 0 4.5 4.975"/>
+              </svg>
+              Report a bug
+            </button>
+          </li>
           <li><hr class="dropdown-divider"></li>
+          <li>
+            <span class="dropdown-item-text header-menu__who text-break">Signed in as {{ $store.state.email }}</span>
+          </li>
           <!-- Straight out, no "are you sure" box: it's two taps deep in a
                menu now, which is confirmation enough. -->
           <li>
@@ -104,33 +161,11 @@
           </li>
         </ul>
       </div>
-      <!-- The bug button lives here, in the top row, since 2026-11-15. It
-           was pinned to the bottom-left corner, and on Matt's phone iOS kept
-           moving everything pinned to the bottom ("it jumps everywhere").
-           Up here nothing is pinned, so nothing can move it. -->
-      <BugReportButton/>
-      <div
-        v-if="$store.state.movieHatTitle"
-        class="current-hat badge rounded-pill text-bg-dark"
-        :title="$store.state.movieHatTitle"
-        @click="$router.push('/hat-list')"
-      >
-        <p class="text-white m-0">
-          {{$store.state.movieHatTitle}}
-        </p>
-      </div>
-      <span v-else></span>
     </div>
-    <div class="header d-flex justify-content-center align-items-center">
-      <h1 class="col-12 d-flex justify-content-center" @click="$router.push('/');">
-        <span>
-          Movie Hat
-        </span>
-        <div class="mat"></div>
-      </h1>
-      <span class="build-stamp" role="button" title="Tap to reload" @click="reloadApp">{{ refreshing ? 'reloading…' : buildStamp }}</span>
-    </div>
-
+    <!-- Hidden: its button is pressed for it by "Report a bug" in the menu
+         and on the sign-in screen (see reportBug). The panel it opens is a
+         sibling of that button, so hiding the button hides nothing else. -->
+    <BugReportButton/>
   </div>
 </template>
 
@@ -184,8 +219,17 @@ export default {
     buildStamp () {
       return buildStamp();
     },
+    isHome () {
+      return this.$route?.path === '/';
+    },
   },
   methods: {
+    // BugReportButton owns the panel and its sending; this only presses its
+    // (hidden) button. Pressed by id-less query on purpose: the component is
+    // shared with other apps and takes no props.
+    reportBug () {
+      document.querySelector('.bug-report-trigger')?.click();
+    },
     // Already there: a push would be ignored, so tell the screen to go back
     // to its list instead.
     openRequests () {
@@ -249,132 +293,173 @@ export default {
 
 <style lang="scss">
   .header-wrapper {
-    /* No box of its own, so the top row below can stay pinned for the whole
+    /* No box of its own, so the strip below can stay pinned for the whole
        page rather than only while this wrapper is on screen. */
     display: contents;
 
+    .top-edge {
+      background: var(--mh-wall);
+      height: var(--safe-top, 0px);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    /* The logo and the row under it share one width, so on an iPad or a
+       desktop they stay a sign on the wall instead of a banner across it. */
+    .header,
+    .under-logo {
+      margin: 0 auto;
+      max-width: 560px;
+      padding: 0 16px;
+      width: 100%;
+    }
+
     .header {
+      padding-top: 12px;
       position: relative;
+
+      /* The frame, the mat, the band: the same three layers as a poster on
+         the history wall, with the name where the picture would be. */
       h1 {
-        background: white;
-        border: 12px solid black;
-        box-shadow: inset 0px 0px 9px 0px #424242;
+        background: #fff;
+        border: 10px solid var(--mh-frame);
+        cursor: pointer;
         font-family: "Monoton", cursive;
-        height: 150px;
-        margin: 6px;
-        overflow: hidden;
-        position: relative;
-        width: calc(100% - 12px);
+        margin: 0;
+        padding: 14px;
 
         span {
           align-items: center;
-          background: black;
-          color: #6ba2dc;
+          background: var(--mh-frame);
+          color: var(--mh-neon);
           display: flex;
-          font-size: 2.5rem;
-          height: 100%;
+          /* Scales with the screen so the name never clips on a narrow
+             phone, and stops growing once the logo reaches its full width. */
+          font-size: clamp(1.7rem, 9.4vw, 3rem);
           justify-content: center;
-          padding: 24px 64px;
+          line-height: 1;
+          padding: 0.75em 0 0.6em;
           white-space: nowrap;
-          width: 100%;
-        }
-
-        .mat {
-          border: 24px solid white;
-          bottom: 0;
-          left: 0;
-          position: absolute;
-          right: 0;
-          top: 0;
         }
       }
 
       /* The house build stamp: present, readable, never competing for
-         attention. Sits just under the marquee on the blue page background,
-         where the bare version number used to. */
+         attention. Tucked under the frame's bottom-right corner. */
       .build-stamp {
-        bottom: 0px;
-        color: white;
-        font-size: 0.5rem;
+        bottom: 0;
+        color: var(--mh-soft);
+        font-size: 0.55rem;
         font-variant-numeric: tabular-nums;
-        opacity: 0.85;
         position: absolute;
-        right: 8px;
-        transform: translateY(6px);
+        right: 16px;
+        transform: translateY(100%);
         white-space: nowrap;
       }
     }
 
-    .user-and-hat-pills {
-      /* The top row is a solid bar pinned to the top of the screen
-         (2026-12-01). iOS 26+ fades whatever passes under the top edge of an
-         installed web app; with a solid bar pinned there the edge takes the
-         bar's colour and the page scrolls under the bar, not under the fade.
-         Found on Next Seat Over, where Matt liked it ("the whole bar ends up
-         getting colored"); Movie Hat is the trial for the older apps. It
-         replaces --band-top's 30px of empty space above this row, which was
-         the earlier way of keeping the row out of the fade. If the row looks
-         washed out again, put `var(--band-top)` back as the top padding. */
-      background: #6ba2dc;
-      padding: calc(var(--safe-top, 0px) + 8px) 6px 4px;
-      position: sticky;
-      top: 0;
-      z-index: 1020;
-      .rounded-pill {
-        cursor: pointer;
+    .under-logo {
+      align-items: center;
+      display: flex;
+      gap: 10px;
+      min-height: 44px;
+      padding-top: 16px;
+
+      .under-logo__lead {
+        flex: 1;
+        min-width: 0;
       }
 
-      /* One row at any length: the menu keeps its size, and the hat name
-         gives up whatever room is short, ending in "…". */
-      gap: 8px;
+      .under-logo__home {
+        align-items: center;
+        background: none;
+        border: 0;
+        color: var(--mh-ink);
+        display: inline-flex;
+        font-size: 0.95rem;
+        font-weight: 700;
+        gap: 4px;
+        min-height: 44px;
+        padding: 0 8px 0 0;
+      }
 
       .header-menu {
         flex-shrink: 0;
       }
 
-      /* Pinned right even when there is no menu beside it. */
-      .current-hat {
-        margin-left: auto;
-        min-width: 0;
-
-        p {
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-
+      /* Three plain lines: a 44px square to tap, nothing drawn round it. */
       .header-menu__toggle {
         align-items: center;
+        background: none;
+        border: 0;
+        border-radius: var(--mh-radius);
+        color: var(--mh-ink);
         cursor: pointer;
         display: flex;
+        height: 44px;
+        justify-content: center;
+        margin-right: -9px;
+        padding: 0;
         position: relative;
+        width: 44px;
+
+        &[aria-expanded="true"] {
+          background: var(--mh-panel);
+        }
       }
 
       /* People waiting on Movie Requests. */
       .header-menu__dot {
-        background: #dc3545;
-        border: 1.5px solid #212529;
+        background: var(--mh-red);
+        border: 2px solid var(--mh-wall);
         border-radius: 50%;
-        height: 9px;
+        height: 11px;
         position: absolute;
-        right: -2px;
-        top: -2px;
-        width: 9px;
+        right: 6px;
+        top: 8px;
+        width: 11px;
       }
 
-      /* Same shape as Cinema Roll's sort menu: as wide as its longest
-         item, never wider than a phone can show. */
       ul.dropdown-menu {
-        max-width: 80vw;
-        width: max-content;
+        max-width: min(86vw, 320px);
+        min-width: 232px;
       }
 
       .dropdown-item {
         align-items: center;
         display: flex;
-        gap: 8px;
+        font-weight: 500;
+        gap: 10px;
+        white-space: normal;
+      }
+
+      .header-menu__hat {
+        justify-content: space-between;
+      }
+
+      .header-menu__hat-name {
+        font-weight: 800;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .header-menu__hint {
+        color: var(--mh-blue-dark);
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-left: auto;
+      }
+
+      .header-menu__who {
+        color: var(--mh-soft);
+        font-size: 0.75rem;
       }
     }
 
+    /* Pressed for it by the menu; see reportBug. */
+    .bug-report-trigger {
+      display: none;
+    }
   }
 </style>

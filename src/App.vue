@@ -272,10 +272,6 @@ export default {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-body.body {
-  background-color: #6ba2dc;
-}
-
 /* On a desktop the app used to stretch edge to edge — a 2000px-wide search
    box and a marquee like an aircraft carrier. One centered column keeps the
    phone layout intact (max-width is a no-op there) and makes every view

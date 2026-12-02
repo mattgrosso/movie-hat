@@ -1,12 +1,14 @@
 <template>
   <div class="login">
-    <h1 class="col-12 text-center">Welcome to Movie Hat</h1>
-    <h2 class="col-12 text-center fs-6 mb-5">Please sign in with Google</h2>
-    <button @click="login" :disabled="signingIn" class="btn btn-primary google-signin-button">
-      <i class="bi bi-google me-2"></i>
+    <h2 class="mh-title">Sign in to open your hats</h2>
+    <button @click="login" :disabled="signingIn" class="btn btn-primary btn-lg google-signin-button">
       Sign in with Google
     </button>
-    <p v-if="message" class="login-message text-center mt-3">{{ message }}</p>
+    <p v-if="message" class="login-message text-center">{{ message }}</p>
+    <!-- The bug button is in the menu, and there is no menu until you are
+         signed in. The report that put it on this screen was a sign-in
+         failure, which can only be reported from here. -->
+    <button type="button" class="btn btn-link btn-sm login-bug" @click="reportBug">Report a bug</button>
   </div>
 </template>
 
@@ -36,6 +38,10 @@ export default {
     }
   },
   methods: {
+    // Presses BugReportButton's hidden button (it lives in Header.vue).
+    reportBug () {
+      document.querySelector('.bug-report-trigger')?.click();
+    },
     // Off while Google's window is open: a second tap opened another window
     // and cancelled the first (Sentry, 2026-10-26).
     async login () {
@@ -53,15 +59,20 @@ export default {
 </script>
 
 <style>
-/* The sign-in button used to sit orphaned at the far left of the screen. */
 .login {
   align-items: center;
   display: flex;
   flex-direction: column;
-  padding: 2rem 1rem;
+  gap: 20px;
+  padding: 2.5rem 1rem;
 }
 
 .login-message {
+  margin: 0;
   max-width: 24rem;
+}
+
+.login-bug {
+  margin-top: 1.5rem;
 }
 </style>

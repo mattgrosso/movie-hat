@@ -1,0 +1,254 @@
+/* The gallery wall (2026-12-02). Matt: "the whole app could really use a
+   wholistic facelift", and of three mock-ups he picked this one: black frames
+   with white mats hanging on a warm white wall, the posters carrying the
+   colour, blue for the logo and for buttons.
+
+   The rules every screen follows:
+   - Frames are square and black and are never buttons.
+   - Buttons are rounded and one blue. A quieter grey one sits beside it when
+     a screen needs a second choice. Red is only for deleting.
+   - No all-caps anywhere.
+   - Text is soft black on the wall; --mh-soft for the small print.
+
+   Imported after Bootstrap in main.js, so these win over its defaults. */
+
+:root {
+  --mh-wall: #f3eee4;
+  --mh-card: #fffdf9;
+  --mh-panel: #e9e3d6;
+  --mh-line: #d9d2c4;
+  --mh-edge: #b9b2a5;
+  --mh-ink: #22211f;
+  --mh-soft: #6b6862;
+  --mh-frame: #1d1c1a;
+  --mh-neon: #6ba2dc;
+  --mh-blue: #3573b8;
+  --mh-blue-dark: #2b619e;
+  --mh-blue-tint: #e6eef8;
+  --mh-red: #b5473c;
+  --mh-red-dark: #9a3a30;
+  --mh-green: #2f6f47;
+  --mh-amber: #8a5a00;
+  --mh-radius: 8px;
+  --mh-font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --bs-body-bg: var(--mh-wall);
+  --bs-body-color: var(--mh-ink);
+  --bs-body-font-family: var(--mh-font);
+  --bs-border-radius: var(--mh-radius);
+  --bs-border-color: var(--mh-line);
+  --bs-link-color: var(--mh-blue-dark);
+  --bs-link-color-rgb: 43, 97, 158;
+  --bs-link-hover-color: var(--mh-ink);
+  --bs-link-hover-color-rgb: 34, 33, 31;
+  --bs-secondary-color: var(--mh-soft);
+}
+
+body.body {
+  background-color: var(--mh-wall);
+  color: var(--mh-ink);
+  font-family: var(--mh-font);
+}
+
+.text-muted,
+.text-body-secondary {
+  color: var(--mh-soft) !important;
+}
+
+/* The frame: every poster and the logo hang in one of these. */
+.mh-frame {
+  background: #fff;
+  border: 10px solid var(--mh-frame);
+  padding: 14px;
+}
+
+/* A screen's own title, under the logo. */
+.mh-title {
+  color: var(--mh-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.mh-note {
+  color: var(--mh-soft);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Buttons */
+.btn {
+  --bs-btn-border-radius: var(--mh-radius);
+  --bs-btn-font-weight: 700;
+}
+
+.btn-sm {
+  --bs-btn-border-radius: var(--mh-radius);
+}
+
+.btn-lg {
+  --bs-btn-border-radius: var(--mh-radius);
+  --bs-btn-font-size: 1.05rem;
+  --bs-btn-padding-x: 1.4rem;
+  --bs-btn-padding-y: 0.65rem;
+  --bs-btn-font-weight: 800;
+}
+
+.btn-primary,
+.btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mh-blue);
+  --bs-btn-border-color: var(--mh-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mh-blue-dark);
+  --bs-btn-hover-border-color: var(--mh-blue-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--mh-blue-dark);
+  --bs-btn-active-border-color: var(--mh-blue-dark);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--mh-blue);
+  --bs-btn-disabled-border-color: var(--mh-blue);
+  --bs-btn-focus-shadow-rgb: 53, 115, 184;
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-light,
+.btn-dark {
+  --bs-btn-color: var(--mh-ink);
+  --bs-btn-bg: var(--mh-panel);
+  --bs-btn-border-color: var(--mh-panel);
+  --bs-btn-hover-color: var(--mh-ink);
+  --bs-btn-hover-bg: var(--mh-line);
+  --bs-btn-hover-border-color: var(--mh-line);
+  --bs-btn-active-color: var(--mh-ink);
+  --bs-btn-active-bg: var(--mh-line);
+  --bs-btn-active-border-color: var(--mh-line);
+  --bs-btn-disabled-color: var(--mh-soft);
+  --bs-btn-disabled-bg: var(--mh-panel);
+  --bs-btn-disabled-border-color: var(--mh-panel);
+  --bs-btn-focus-shadow-rgb: 107, 104, 98;
+}
+
+.btn-danger {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mh-red);
+  --bs-btn-border-color: var(--mh-red);
+  --bs-btn-hover-bg: var(--mh-red-dark);
+  --bs-btn-hover-border-color: var(--mh-red-dark);
+  --bs-btn-active-bg: var(--mh-red-dark);
+  --bs-btn-active-border-color: var(--mh-red-dark);
+  --bs-btn-disabled-bg: var(--mh-red);
+  --bs-btn-disabled-border-color: var(--mh-red);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--mh-red);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mh-red);
+  --bs-btn-hover-border-color: var(--mh-red);
+  --bs-btn-active-bg: var(--mh-red-dark);
+  --bs-btn-active-border-color: var(--mh-red-dark);
+}
+
+.btn-link {
+  --bs-btn-color: var(--mh-blue-dark);
+  --bs-btn-hover-color: var(--mh-ink);
+  --bs-btn-active-color: var(--mh-ink);
+  --bs-btn-disabled-color: var(--mh-edge);
+  --bs-btn-font-weight: 700;
+}
+
+/* Boxes you type in or choose from */
+.form-control,
+.form-select {
+  background-color: #fff;
+  border: 1.5px solid var(--mh-edge);
+  border-radius: var(--mh-radius);
+  color: var(--mh-ink);
+}
+
+.form-control::placeholder {
+  color: var(--mh-soft);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--mh-blue);
+  box-shadow: 0 0 0 3px rgba(53, 115, 184, 0.2);
+}
+
+.form-check-input:checked {
+  background-color: var(--mh-blue);
+  border-color: var(--mh-blue);
+}
+
+.form-check-input:focus {
+  border-color: var(--mh-blue);
+  box-shadow: 0 0 0 3px rgba(53, 115, 184, 0.2);
+}
+
+/* Cards, sheets and menus */
+.card {
+  --bs-card-bg: var(--mh-card);
+  --bs-card-border-color: var(--mh-line);
+  --bs-card-border-radius: var(--mh-radius);
+  --bs-card-inner-border-radius: var(--mh-radius);
+  --bs-card-cap-bg: transparent;
+  --bs-card-color: var(--mh-ink);
+}
+
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-border-color: var(--mh-line);
+  --bs-list-group-color: var(--mh-ink);
+}
+
+.modal {
+  --bs-modal-bg: var(--mh-card);
+  --bs-modal-border-width: 0;
+  --bs-modal-border-radius: 12px;
+  --bs-modal-header-border-color: var(--mh-line);
+  --bs-modal-footer-border-color: var(--mh-line);
+  --bs-modal-color: var(--mh-ink);
+}
+
+.modal-title {
+  font-weight: 800;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: #fff;
+  --bs-dropdown-border-color: var(--mh-edge);
+  --bs-dropdown-border-radius: var(--mh-radius);
+  --bs-dropdown-color: var(--mh-ink);
+  --bs-dropdown-link-color: var(--mh-ink);
+  --bs-dropdown-link-hover-bg: var(--mh-wall);
+  --bs-dropdown-link-hover-color: var(--mh-ink);
+  --bs-dropdown-link-active-bg: var(--mh-panel);
+  --bs-dropdown-link-active-color: var(--mh-ink);
+  --bs-dropdown-divider-bg: var(--mh-line);
+  --bs-dropdown-item-padding-y: 0.6rem;
+  box-shadow: none;
+}
+
+.alert-warning {
+  --bs-alert-bg: #fbf0cf;
+  --bs-alert-border-color: #e9d59a;
+  --bs-alert-color: var(--mh-ink);
+}
+
+.spinner-border {
+  color: var(--mh-soft);
+}
+
+.btn .spinner-border {
+  color: inherit;
+}
+
+.progress {
+  --bs-progress-bg: var(--mh-line);
+}
