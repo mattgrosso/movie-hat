@@ -35,6 +35,17 @@
   --mh-green: #2f6f47;
   --mh-amber: #8a5a00;
   --mh-radius: 8px;
+
+  /* Depth for the frames (Matt, 2026-12-02: "make them appear more like a
+     matted poster hanging on a wall... mostly subtle stuff"). Light comes
+     from above: --mh-hang is the shadow a frame throws down the wall,
+     --mh-lip the shadow its top edge throws onto the mat, --mh-bevel the cut
+     edge of the mat around the picture. Use them together on every frame:
+     box-shadow: var(--mh-hang), var(--mh-lip) on the frame, and
+     box-shadow: var(--mh-bevel) on the picture inside it. */
+  --mh-hang: 0 1px 2px rgba(34, 33, 31, 0.22), 0 14px 16px -10px rgba(34, 33, 31, 0.45);
+  --mh-lip: inset 0 4px 5px -3px rgba(34, 33, 31, 0.35), inset 0 0 0 1px rgba(34, 33, 31, 0.08);
+  --mh-bevel: 0 0 0 1px rgba(34, 33, 31, 0.18), 0 -1px 0 2px rgba(34, 33, 31, 0.07);
   --mh-font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --bs-body-bg: var(--mh-wall);
@@ -64,6 +75,7 @@ body.body {
 .mh-frame {
   background: #fff;
   border: 10px solid var(--mh-frame);
+  box-shadow: var(--mh-hang), var(--mh-lip);
   padding: 14px;
 }
 

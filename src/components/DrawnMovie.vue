@@ -246,6 +246,9 @@ export default {
     .poster {
       background: #fff;
       border: 12px solid var(--mh-frame);
+      // The picture is its own frame here, so the mat's cut edge is drawn as
+      // rings 18px in (the padding), under the frame's shadows.
+      box-shadow: var(--mh-hang), var(--mh-lip), inset 0 0 0 17px #fff, inset 0 0 0 18px rgba(34, 33, 31, 0.2);
       margin-bottom: 14px;
       padding: 18px;
 

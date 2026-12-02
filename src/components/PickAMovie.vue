@@ -261,6 +261,7 @@ export default {
       .image-wrapper {
         background: #fff;
         border: 10px solid var(--mh-frame);
+        box-shadow: var(--mh-hang), var(--mh-lip);
         max-width: 240px;
         padding: 14px;
       }

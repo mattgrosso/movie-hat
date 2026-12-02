@@ -137,6 +137,7 @@ export default {
   .frame {
     background: #fff;
     border: 10px solid var(--mh-frame);
+    box-shadow: var(--mh-hang), var(--mh-lip);
     margin-top: 1.25rem;
     padding: 14px;
 

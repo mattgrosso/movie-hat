@@ -326,6 +326,7 @@ export default {
       h1 {
         background: #fff;
         border: 10px solid var(--mh-frame);
+        box-shadow: var(--mh-hang), var(--mh-lip);
         cursor: pointer;
         font-family: "Monoton", cursive;
         margin: 0;

@@ -487,6 +487,7 @@ export default {
       .poster-frame > .poster {
         background: #fff;
         border: 10px solid var(--mh-frame);
+        box-shadow: var(--mh-hang), var(--mh-lip);
         cursor: pointer;
         display: block;
         overflow: hidden;
@@ -516,6 +517,7 @@ export default {
         }
 
         img {
+          box-shadow: var(--mh-bevel);
           width: 100%;
         }
 
