@@ -6,9 +6,10 @@
        wall. Once it has been opened it steps back to a line of text. -->
   <div class="wrapped-invite" :class="{ 'is-seen': seen }">
     <button v-if="!seen" type="button" class="wrapped-invite__sign" @click="open">
-      <span class="wrapped-invite__year">{{ year }}</span>
-      <span class="wrapped-invite__word">Wrapped</span>
-      <span class="wrapped-invite__line">Your year in {{ hatName }} is ready.</span>
+      <span class="wrapped-invite__name">
+        <span class="wrapped-invite__year">{{ year }}</span>
+        <span class="wrapped-invite__word">Wrapped</span>
+      </span>
       <span class="wrapped-invite__go">Open it</span>
     </button>
     <button v-else type="button" class="wrapped-invite__again" @click="open">
@@ -56,7 +57,7 @@ export default {
 
 <style lang="scss">
 .wrapped-invite {
-  margin: 20px auto 0;
+  margin: 14px auto 0;
   max-width: 560px;
   padding: 0 16px;
 
@@ -65,52 +66,53 @@ export default {
     text-align: center;
   }
 
+  // One short row (Matt, 2026-12-02, of the first, four-line sign: "too
+  // large. It's really dominating the screen right now."). Still the only
+  // dark thing on the wall, which is enough to get it noticed.
   .wrapped-invite__sign {
     align-items: center;
     background: var(--mh-frame);
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--mh-radius);
     color: #fff;
     display: flex;
-    flex-direction: column;
-    padding: 22px 16px 20px;
+    gap: 12px;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 6px 8px 6px 14px;
     width: 100%;
   }
 
+  .wrapped-invite__name {
+    align-items: baseline;
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+  }
+
   .wrapped-invite__year {
-    color: #fff;
-    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.3em;
-    // The tracking adds a gap after the last digit; pull it back to centre.
-    margin-right: -0.3em;
   }
 
   .wrapped-invite__word {
     animation: wrapped-sign-on 2.4s ease-out 0.3s backwards;
     color: var(--mh-neon);
     font-family: "Monoton", cursive;
-    font-size: clamp(2.2rem, 12vw, 3.4rem);
-    line-height: 1.15;
-    text-shadow: 0 0 18px rgba(107, 162, 220, 0.55);
-  }
-
-  .wrapped-invite__line {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.95rem;
-    font-weight: 500;
-    margin-top: 2px;
-    text-wrap: balance;
+    font-size: 1.3rem;
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(107, 162, 220, 0.5);
   }
 
   .wrapped-invite__go {
     background: var(--mh-neon);
-    border-radius: var(--mh-radius);
+    border-radius: 6px;
     color: var(--mh-frame);
-    font-size: 0.95rem;
+    flex-shrink: 0;
+    font-size: 0.85rem;
     font-weight: 800;
-    margin-top: 14px;
-    padding: 9px 22px;
+    padding: 7px 14px;
   }
 
   .wrapped-invite__sign:active .wrapped-invite__go {
