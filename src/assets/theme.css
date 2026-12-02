@@ -5,13 +5,15 @@
 
    The rules every screen follows:
    - Frames are square and black and are never buttons.
-   - Buttons are rounded and one blue: the logo's own blue, with soft black
-     words (Matt, 2026-12-02: "let's have the blue match the logo blue"; a
-     day of sage buttons "looks bad on the antique white background"). A
+   - Buttons are rounded and one blue (--mh-blue) with white words. A
      quieter grey one sits beside it when a screen needs a second choice.
      Red is only for deleting.
-   - Sage green is for the posters' corner ribbons and the icon's background,
-     nothing else.
+   - The lit signs (the logo, Wrapped) are sage green, --mh-neon, and so are
+     the posters' corner ribbons and the icon's background. Matt, 2026-12-02,
+     after trying sage buttons ("looks bad on the antique white background")
+     and buttons in the logo's old light blue ("fighting each other"): "try
+     the sage for the logo and a darker blue for the buttons". Sage never
+     goes on a button or a large patch of the wall.
    - No all-caps anywhere.
    - Text is soft black on the wall; --mh-soft for the small print.
 
@@ -26,12 +28,11 @@
   --mh-ink: #22211f;
   --mh-soft: #6b6862;
   --mh-frame: #1d1c1a;
-  --mh-neon: #6ba2dc;
+  --mh-neon: #b9cdb0;
   --mh-blue: #3573b8;
   --mh-blue-dark: #2b619e;
   --mh-blue-tint: #e6eef8;
   --mh-sage: #b9cdb0;
-  --mh-neon-dark: #5a93cf;
   --mh-red: #b5473c;
   --mh-red-dark: #9a3a30;
   --mh-green: #2f6f47;
@@ -105,19 +106,19 @@ body.body {
 
 .btn-primary,
 .btn-success {
-  --bs-btn-color: var(--mh-ink);
-  --bs-btn-bg: var(--mh-neon);
-  --bs-btn-border-color: var(--mh-neon);
-  --bs-btn-hover-color: var(--mh-ink);
-  --bs-btn-hover-bg: var(--mh-neon-dark);
-  --bs-btn-hover-border-color: var(--mh-neon-dark);
-  --bs-btn-active-color: var(--mh-ink);
-  --bs-btn-active-bg: var(--mh-neon-dark);
-  --bs-btn-active-border-color: var(--mh-neon-dark);
-  --bs-btn-disabled-color: var(--mh-ink);
-  --bs-btn-disabled-bg: var(--mh-neon);
-  --bs-btn-disabled-border-color: var(--mh-neon);
-  --bs-btn-focus-shadow-rgb: 107, 162, 220;
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mh-blue);
+  --bs-btn-border-color: var(--mh-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mh-blue-dark);
+  --bs-btn-hover-border-color: var(--mh-blue-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--mh-blue-dark);
+  --bs-btn-active-border-color: var(--mh-blue-dark);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--mh-blue);
+  --bs-btn-disabled-border-color: var(--mh-blue);
+  --bs-btn-focus-shadow-rgb: 53, 115, 184;
 }
 
 .btn-secondary,

@@ -234,7 +234,7 @@ export default {
 
     .poster-mat {
       align-items: center;
-      background: #6ba2dc;
+      background: var(--mh-neon);
       display: flex;
       height: 150px;
       justify-content: center;

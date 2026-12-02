@@ -102,7 +102,7 @@ export default {
     font-family: "Monoton", cursive;
     font-size: 1.3rem;
     line-height: 1;
-    text-shadow: 0 0 12px rgba(107, 162, 220, 0.5);
+    text-shadow: 0 0 12px rgba(185, 205, 176, 0.5);
   }
 
   .wrapped-invite__go {
