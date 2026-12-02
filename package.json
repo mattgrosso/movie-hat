@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "update-version": "node src/assets/javascript/version.js",
+    "generate-icons": "node scripts/generate-icons.mjs",
     "backup-hats": "node scripts/backup-hats.mjs",
     "restore-hats": "node scripts/restore-hats.mjs",
     "prune-empty-hats": "node scripts/prune-empty-hats.mjs",
@@ -47,6 +48,7 @@
   "devDependencies": {
     "@eslint/js": "^9",
     "@firebase/rules-unit-testing": "^5.0.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@vitejs/plugin-vue": "6.0.9",
     "@vue/test-utils": "^2.5.1",
     "autoprefixer": "^10.4.20",
