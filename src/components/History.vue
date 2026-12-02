@@ -502,7 +502,7 @@ export default {
         // sliver (bug report -P1gchJKgU6aoUrymFOb). Keyed to the band itself
         // now, so nothing new inside a card can inherit it.
         .draw-band {
-          background: var(--mh-sage);
+          background: var(--mh-neon);
           color: var(--mh-ink);
           font-size: 0.65rem;
           font-weight: 700;

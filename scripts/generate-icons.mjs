@@ -2,9 +2,9 @@
 //
 //   node scripts/generate-icons.mjs
 //
-// A blue cinema ticket with a white top hat on it, on sage green: the app's
-// button and ribbon colour ("Let's try the sage option", 2026-12-02, after
-// five rounds of background colours; it began on the wall colour).
+// A bold blue cinema ticket with a white top hat on it, on a pale blue: the
+// app's two blues and nothing else (2026-12-02, after rounds of background
+// colours and a short spell on sage green).
 // Matt picked it on 2026-12-02 from two rounds of sketches ("Let's go with
 // T1"), replacing the rabbit in a gold hat on a maroon badge he'd had for
 // years ("mediocre").
@@ -18,7 +18,7 @@ import { execFileSync } from 'child_process';
 import { Resvg } from '@resvg/resvg-js';
 
 const WALL = '#f3eee4';
-const SAGE = '#b9cdb0';
+const PALE = '#dbe8f7';
 const BLUE = '#3573b8';
 const INK = '#1d1c1a';
 const WHITE = '#fffdf9';
@@ -44,9 +44,9 @@ const ticket = ({ scale, ticketFill, cut, hatFill, bandFill }) => `
     <g transform="translate(14 22) scale(0.56)">${hat(hatFill, bandFill)}</g>
   </g>`;
 
-// `bg` is sage everywhere except the launch splash, whose picture sits on a
+// `bg` is pale blue everywhere except the launch splash, whose picture sits on a
 // wall-coloured page and so stays wall-coloured (no square around the ticket).
-const appIcon = ({ scale = 1.12, bg = SAGE } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+const appIcon = ({ scale = 1.12, bg = PALE } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
   <rect width="100" height="100" fill="${bg}"/>
   ${ticket({ scale, ticketFill: BLUE, cut: bg, hatFill: WHITE, bandFill: INK })}
 </svg>`;
@@ -88,7 +88,7 @@ writeFileSync(`${icons}/icon.svg`, appIcon());
 // The launch splash's picture, and the loose favicons in public/.
 writeFileSync('public/img/splash-icon.png', render(appIcon({ bg: WALL }), 360));
 writeFileSync('public/favicon.png', render(appIcon(), 192));
-execFileSync('magick', ['public/favicon.png', '-background', SAGE, '-flatten', '-quality', '92', 'public/favicon.jpg']);
+execFileSync('magick', ['public/favicon.png', '-background', PALE, '-flatten', '-quality', '92', 'public/favicon.jpg']);
 for (const name of ['favicon.ico', 'favicon-2.ico']) {
   execFileSync('magick', [`${icons}/favicon-32x32.png`, `${icons}/favicon-16x16.png`, `public/${name}`]);
 }

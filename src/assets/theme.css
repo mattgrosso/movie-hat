@@ -5,15 +5,13 @@
 
    The rules every screen follows:
    - Frames are square and black and are never buttons.
-   - Buttons are rounded and one blue (--mh-blue) with white words. A
-     quieter grey one sits beside it when a screen needs a second choice.
-     Red is only for deleting.
-   - The lit signs (the logo, Wrapped) are sage green, --mh-neon, and so are
-     the posters' corner ribbons and the icon's background. Matt, 2026-12-02,
-     after trying sage buttons ("looks bad on the antique white background")
-     and buttons in the logo's old light blue ("fighting each other"): "try
-     the sage for the logo and a darker blue for the buttons". Sage never
-     goes on a button or a large patch of the wall.
+   - Two blues and no other accent. Bold blue (--mh-blue) is for buttons,
+     with white words; a quieter grey button sits beside it when a screen
+     needs a second choice. Sky blue (--mh-neon) is for the lit signs (the
+     logo, Wrapped) and the posters' corner ribbons. Red is only for deleting.
+     Matt settled this on 2026-12-02 after trying sage green on buttons, on
+     the logo and on ribbons: "the second color is just taking away from the
+     design". The icon is the bold blue ticket on a pale blue.
    - No all-caps anywhere.
    - Text is soft black on the wall; --mh-soft for the small print.
 
@@ -28,11 +26,10 @@
   --mh-ink: #22211f;
   --mh-soft: #6b6862;
   --mh-frame: #1d1c1a;
-  --mh-neon: #b9cdb0;
+  --mh-neon: #6ba2dc;
   --mh-blue: #3573b8;
   --mh-blue-dark: #2b619e;
   --mh-blue-tint: #e6eef8;
-  --mh-sage: #b9cdb0;
   --mh-red: #b5473c;
   --mh-red-dark: #9a3a30;
   --mh-green: #2f6f47;
