@@ -160,12 +160,16 @@ export default {
         const monthsRemainder = yearsRemainder % (1000 * 60 * 60 * 24 * 30);
         const diffDays = Math.floor(monthsRemainder / (1000 * 60 * 60 * 24));
 
+        const some = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
         if (diffYears > 0) {
-          return `${diffYears} years, ${diffMonths} months, ${diffDays} days ago`
+          return `${some(diffYears, 'year')}, ${some(diffMonths, 'month')}, ${some(diffDays, 'day')} ago`
         } else if (diffMonths > 0) {
-          return `${diffMonths} months, ${diffDays} days ago`
+          return `${some(diffMonths, 'month')}, ${some(diffDays, 'day')} ago`
+        } else if (diffDays > 0) {
+          return `${some(diffDays, 'day')} ago`
         } else {
-          return `${diffDays} days ago`
+          return 'today'
         }
       } else {
         return false;
@@ -289,8 +293,13 @@ export default {
     animation: drawn-fade-up 0.5s ease 0.4s backwards;
     display: grid;
     gap: 0.5rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     margin: 20px auto 0;
+
+    // With a request button (Matt and the people he has let in), three.
+    &:has(.request-slot) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    }
     max-width: 480px;
     width: 100%;
 

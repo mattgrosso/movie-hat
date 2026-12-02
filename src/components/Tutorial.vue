@@ -155,11 +155,14 @@ export default {
     margin-bottom: 1.25rem;
   }
 
+  // Plain type, not the logo's: Monoton has no lower case, and a whole
+  // sentence in it is hard to read.
   .headline {
-    color: #6ba2dc;
-    font-family: "Monoton", cursive;
-    font-size: 1.5rem;
-    line-height: 1.3;
+    color: var(--mh-neon);
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
   .body {
@@ -171,8 +174,35 @@ export default {
 
   // --- step art -----------------------------------------------------------
 
+  // The hat is black everywhere else, where it sits on the wall. Here it
+  // sits on the black mat, so it is drawn in the wall's colour instead.
   .art-hat {
     transform: scale(0.85);
+
+    .drawing-hat {
+      padding-top: 40px;
+
+      .hat .brim,
+      .hat .crown {
+        background: var(--mh-wall);
+      }
+
+      .hat .opening {
+        background: var(--mh-edge);
+      }
+
+      .hat .band {
+        background: var(--mh-neon);
+      }
+
+      .tickets .ticket {
+        border-color: var(--mh-neon);
+      }
+
+      .drawing-label {
+        display: none;
+      }
+    }
   }
 
   .art-slips {

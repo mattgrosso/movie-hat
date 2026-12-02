@@ -344,6 +344,14 @@ export default {
         }
       }
 
+      /* A wide, short screen (an iPad on its side, a laptop): the sign
+         gives some of its height back to the page. */
+      @media (min-width: 700px) and (max-height: 760px) {
+        h1 span {
+          padding: 0.45em 0 0.35em;
+        }
+      }
+
       /* The house build stamp: present, readable, never competing for
          attention. Tucked under the frame's bottom-right corner. */
       .build-stamp {
