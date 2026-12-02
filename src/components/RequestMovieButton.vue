@@ -219,19 +219,19 @@ export default {
     width: min(100%, 320px);
   }
 
-  // Idle state: the app's one button blue (it was a purple of its own).
+  // Idle state: the app's one button colour, sage (it was blue, and a purple of its own before that).
   // Press feedback only: a phone keeps :hover stuck after a tap.
   .btn-request,
   .btn-request:disabled {
-    background: var(--mh-blue);
-    border-color: var(--mh-blue);
-    color: #fff;
+    background: var(--mh-sage);
+    border-color: var(--mh-sage);
+    color: var(--mh-ink);
   }
 
   .btn-request:active {
-    background: var(--mh-blue-dark);
-    border-color: var(--mh-blue-dark);
-    color: #fff;
+    background: var(--mh-sage-dark);
+    border-color: var(--mh-sage-dark);
+    color: var(--mh-ink);
   }
 
   // Amber, not the request purple: it is the same slot's second, bigger

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#f3eee4"/>
+  <rect width="100" height="100" fill="#b9cdb0"/>
   
   <g transform="rotate(-8 50 50) translate(-6.000000000000007 -6.000000000000007) scale(1.12)">
     <rect x="10" y="24" width="80" height="52" rx="5" fill="#3573b8"/>
-    <circle cx="10" cy="50" r="6" fill="#f3eee4"/>
-    <circle cx="90" cy="50" r="6" fill="#f3eee4"/>
-    <path d="M70 28 V72" stroke="#f3eee4" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <circle cx="10" cy="50" r="6" fill="#b9cdb0"/>
+    <circle cx="90" cy="50" r="6" fill="#b9cdb0"/>
+    <path d="M70 28 V72" stroke="#b9cdb0" stroke-width="1.6" stroke-dasharray="3 3"/>
     <g transform="translate(14 22) scale(0.56)">
   <ellipse cx="50" cy="71" rx="37" ry="8.5" fill="#fffdf9"/>
   <path d="M30.5 70 L27 31 Q50 22 73 31 L69.5 70 Q50 76 30.5 70Z" fill="#fffdf9"/>

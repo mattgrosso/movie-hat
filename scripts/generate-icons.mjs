@@ -2,7 +2,9 @@
 //
 //   node scripts/generate-icons.mjs
 //
-// A blue cinema ticket with a white top hat on it, on the app's wall colour.
+// A blue cinema ticket with a white top hat on it, on sage green: the app's
+// button and ribbon colour ("Let's try the sage option", 2026-12-02, after
+// five rounds of background colours; it began on the wall colour).
 // Matt picked it on 2026-12-02 from two rounds of sketches ("Let's go with
 // T1"), replacing the rabbit in a gold hat on a maroon badge he'd had for
 // years ("mediocre").
@@ -16,6 +18,7 @@ import { execFileSync } from 'child_process';
 import { Resvg } from '@resvg/resvg-js';
 
 const WALL = '#f3eee4';
+const SAGE = '#b9cdb0';
 const BLUE = '#3573b8';
 const INK = '#1d1c1a';
 const WHITE = '#fffdf9';
@@ -41,9 +44,11 @@ const ticket = ({ scale, ticketFill, cut, hatFill, bandFill }) => `
     <g transform="translate(14 22) scale(0.56)">${hat(hatFill, bandFill)}</g>
   </g>`;
 
-const appIcon = ({ scale = 1.12 } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="${WALL}"/>
-  ${ticket({ scale, ticketFill: BLUE, cut: WALL, hatFill: WHITE, bandFill: INK })}
+// `bg` is sage everywhere except the launch splash, whose picture sits on a
+// wall-coloured page and so stays wall-coloured (no square around the ticket).
+const appIcon = ({ scale = 1.12, bg = SAGE } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="${bg}"/>
+  ${ticket({ scale, ticketFill: BLUE, cut: bg, hatFill: WHITE, bandFill: INK })}
 </svg>`;
 
 // Safari's pinned tab wants one flat shape with no background: the ticket,
@@ -81,9 +86,9 @@ writeFileSync(`${icons}/safari-pinned-tab.svg`, pinnedTab);
 writeFileSync(`${icons}/icon.svg`, appIcon());
 
 // The launch splash's picture, and the loose favicons in public/.
-writeFileSync('public/img/splash-icon.png', render(appIcon(), 360));
+writeFileSync('public/img/splash-icon.png', render(appIcon({ bg: WALL }), 360));
 writeFileSync('public/favicon.png', render(appIcon(), 192));
-execFileSync('magick', ['public/favicon.png', '-background', WALL, '-flatten', '-quality', '92', 'public/favicon.jpg']);
+execFileSync('magick', ['public/favicon.png', '-background', SAGE, '-flatten', '-quality', '92', 'public/favicon.jpg']);
 for (const name of ['favicon.ico', 'favicon-2.ico']) {
   execFileSync('magick', [`${icons}/favicon-32x32.png`, `${icons}/favicon-16x16.png`, `public/${name}`]);
 }
