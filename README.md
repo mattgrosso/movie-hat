@@ -26,7 +26,10 @@ Before any of that, `scripts/preflight.mjs` runs `yarn lint` and `yarn
 test:run` and stops the deploy if either fails — there is no CI, so this is
 the only thing standing between a red tree and the phones. `SKIP_CHECKS=1
 yarn deploy` bypasses it for a hotfix when the suite itself is what's broken.
-The emulator rules tests (`yarn test:emulated`) are not part of it. One of
+The emulator rules tests (`yarn test:emulated`) are not part of it; they
+guard rules deploys instead. `yarn deploy-rules` rebuilds
+`database.rules.json`, runs them (`src/test/emulated/`: hats, the userHats
+index, push settings, siteUsers, requests) and deploys only if all pass. One of
 the tests checks `database.rules.json` is exactly what
 `yarn generate-hat-rules` produces, so a hand edit or a forgotten re-run
 fails the deploy too.
@@ -78,7 +81,7 @@ The drawn-movie screen has a **Request** button, shown only to the people
 in `REQUESTER_EMAILS` (`src/assets/javascript/owner.mjs` — Matt, Seth and
 Brian; the rules enforce the same list, so nobody else can create
 a row even by hand). To add someone, add their address to that list, then
-`yarn generate-hat-rules && firebase deploy --only database`. It writes
+`yarn deploy-rules`. It writes
 one row to this project's Realtime Database and a Node service on the Mac
 mini (not in this repo) does the rest. Cinema Roll will write to the same node through
 its Movie Hat sign-in, so the service only watches one place.
@@ -471,7 +474,7 @@ the wrong set is not a delivery failure; it delivers, to the wrong app, and
 on iOS a notification whose URL is outside the installed app's scope opens in
 an in-app browser rather than the app.
 
-Deploy rules with `yarn generate-hat-rules && firebase deploy --only database`.
+Deploy rules with `yarn deploy-rules`.
 
 ### One canonical origin (`infra/canonical-host.js`)
 

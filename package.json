@@ -1,6 +1,6 @@
 {
   "name": "movie-hat",
-  "version": "1.14.0",
+  "version": "1.15.2",
   "private": true,
   "scripts": {
     "update-version": "node src/assets/javascript/version.js",
@@ -11,6 +11,7 @@
     "slim-hat-entries": "node scripts/slim-hat-entries.mjs",
     "build-membership-index": "node scripts/build-membership-index.mjs",
     "generate-hat-rules": "node scripts/generate-hat-rules.mjs",
+    "deploy-rules": "node scripts/deploy-rules.mjs",
     "mint-hat-token": "node scripts/mint-hat-token.mjs",
     "publish-mirror-feed": "node scripts/publish-mirror-feed.mjs",
     "check-dist": "node scripts/check-dist.mjs",

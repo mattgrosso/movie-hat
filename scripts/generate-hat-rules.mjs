@@ -44,8 +44,9 @@
 //     victim can't read, which is exactly what getMemberHats treats as
 //     stale and quietly removes.
 //
-// Deploying: `firebase deploy --only database` against project
-// movie-hat-9c418, or paste into the console's Rules tab. Supervised, with
+// Deploying: `yarn deploy-rules` (scripts/deploy-rules.mjs), which re-runs
+// this, runs the emulator rules tests and deploys only if they pass. Never a
+// bare `firebase deploy` or a paste into the console. Supervised, with
 // `yarn restore-hats` in reach — a bad rules deploy shows every user an empty
 // app.
 
@@ -403,6 +404,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`Wrote ${path}`);
   console.log('\nThe member-key transform the rules will apply:');
   console.log(`  ${memberKeyExpression}`);
-  console.log('\nDeploy with:  firebase deploy --only database   (project movie-hat-9c418)');
+  console.log('\nDeploy with:  yarn deploy-rules   (tests the rules on the emulator first, deploys only if they pass)');
   console.log('Do it supervised — a bad rules deploy shows every user an empty app.');
 }
