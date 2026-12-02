@@ -43,6 +43,7 @@
         <div class="poster-frame">
         <div
           class="poster"
+          :class="{ 'is-open': detailsOpenFor === movie.dbKey }"
           role="button"
           tabindex="0"
           :aria-expanded="String(detailsOpenFor === movie.dbKey)"
@@ -69,36 +70,52 @@
             <p v-else-if="movie.note">"{{movie.note}}"</p>
           </div>
         </div>
-        <!-- The title, the facts in two columns, where it's streaming
-             (bug report, 2026-09-15) and the Google search, laid over the
-             poster inside its white mat so the grid stays put (Matt,
-             2026-10-01: "move that information onto an overlay over the
-             poster"). A tap anywhere but a link closes it. -->
+        <!-- The card behind the poster: a gallery label laid over the picture,
+             inside its white mat, so the grid stays put (Matt, 2026-10-01:
+             "move that information onto an overlay over the poster"). Sorted
+             as it is read (2026-12-02): the film, the note it went in with,
+             its time in this hat, where to watch it, and the way out to
+             Google. A tap anywhere but a link closes it. -->
         <Transition name="poster-details-fade">
           <div
             v-if="detailsOpenFor === movie.dbKey"
             class="poster-details"
             @click="closeDetailsUnlessLink"
           >
+            <button type="button" class="poster-details-close" aria-label="Close details">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+              </svg>
+            </button>
             <p class="poster-details-title">{{ movie.title }}</p>
-            <dl v-if="detailRows(movie).length" class="poster-details-rows">
-              <template v-for="row in detailRows(movie)" :key="row.label">
-                <dt>{{ row.label }}</dt>
-                <dd>{{ row.value }}</dd>
-              </template>
-            </dl>
-            <p v-else class="poster-details-empty">No details for this one.</p>
+            <p v-if="detailCard(movie).facts.length" class="poster-details-facts">{{ detailCard(movie).facts.join(' · ') }}</p>
+            <p v-if="detailCard(movie).note" class="poster-details-note">"{{ detailCard(movie).note }}"</p>
+
+            <template v-if="detailCard(movie).hat.length">
+              <p class="poster-details-heading">In this hat</p>
+              <dl class="poster-details-rows">
+                <template v-for="row in detailCard(movie).hat" :key="row.label">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                </template>
+              </dl>
+            </template>
+
+            <p class="poster-details-heading">Where to watch</p>
             <WhereToWatch
               :movie="movie"
               :request-row="requests ? (requests[movie.id] || null) : undefined"
               show-empty
             />
+
             <a
               class="poster-details-google"
               :href="googleSearchUrl(movie)"
               target="_blank"
               rel="noreferrer"
-            >Search Google</a>
+            >Search Google<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
+              </svg></a>
           </div>
         </Transition>
         </div>
@@ -120,7 +137,7 @@
 import ordinal from "ordinal-js";
 import RequestMovieButton from './RequestMovieButton.vue';
 import WhereToWatch from './WhereToWatch.vue';
-import { historyDetailRows } from '../assets/javascript/historyDetails.js';
+import { historyDetailCard } from '../assets/javascript/historyDetails.js';
 import { dbGet } from '../store/db.js';
 
 export default {
@@ -222,8 +239,8 @@ export default {
         console.warn('Could not load runtime', error);
       }
     },
-    detailRows (movie) {
-      return historyDetailRows(movie, {
+    detailCard (movie) {
+      return historyDetailCard(movie, {
         rank: this.drawRank(movie),
         runtime: this.runtimes[movie?.id] ?? null
       });
@@ -380,68 +397,105 @@ export default {
         width: 100%;
       }
 
-      // Over the poster, inside the mat: the frame's 10px border plus its
-      // 14px padding is where the picture starts, so the overlay starts
-      // there too and the white mat still frames it. Dark glass with white
-      // text; it scrolls when a small desktop poster can't hold it all.
+      // Over the picture, inside the mat: the frame's 10px border plus its
+      // 14px padding is where the picture starts, so the card starts there
+      // too and the white mat still frames it. A gallery label: the wall's
+      // card colour, soft black words. (It was dark glass over a blurred
+      // poster until 2026-12-02.) It scrolls when a small poster can't hold
+      // it all.
       .poster-details {
-        -webkit-backdrop-filter: blur(3px);
-        backdrop-filter: blur(3px);
-        background: rgba(0, 0, 0, 0.82);
-        color: white;
+        background: var(--mh-card);
+        box-shadow: var(--mh-bevel);
+        color: var(--mh-ink);
         cursor: pointer;
         inset: 24px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 16px 16px 14px;
+        padding: 16px 16px 18px;
         position: absolute;
         text-align: left;
         z-index: 1;
 
+        // Something to aim at, though a tap anywhere on the card closes it.
+        .poster-details-close {
+          align-items: center;
+          background: var(--mh-panel);
+          border: 0;
+          border-radius: 50%;
+          color: var(--mh-ink);
+          display: flex;
+          float: right;
+          height: 30px;
+          justify-content: center;
+          margin: -4px -4px 6px 10px;
+          padding: 0;
+          width: 30px;
+        }
+
         .poster-details-title {
-          font-size: 0.95rem;
-          font-weight: 700;
-          line-height: 1.3;
-          margin: 0 0 0.6rem;
+          font-size: 1.15rem;
+          font-weight: 800;
+          line-height: 1.2;
+          margin: 0;
           overflow-wrap: anywhere;
+          text-wrap: balance;
+        }
+
+        .poster-details-facts {
+          color: var(--mh-soft);
+          font-size: 0.85rem;
+          font-weight: 600;
+          margin: 4px 0 0;
+        }
+
+        .poster-details-note {
+          clear: both;
+          font-size: 0.95rem;
+          font-weight: 600;
+          line-height: 1.35;
+          margin: 12px 0 0;
+          overflow-wrap: anywhere;
+        }
+
+        // Each part of the card starts under a hairline with its name.
+        .poster-details-heading {
+          border-top: 1px solid var(--mh-line);
+          clear: both;
+          color: var(--mh-soft);
+          font-size: 0.75rem;
+          font-weight: 700;
+          margin: 14px 0 8px;
+          padding-top: 12px;
         }
 
         // Two columns: quiet labels, the facts beside them.
         .poster-details-rows {
-          column-gap: 0.6rem;
+          column-gap: 0.9rem;
           display: grid;
           grid-template-columns: max-content minmax(0, 1fr);
           margin: 0;
-          row-gap: 0.3rem;
+          row-gap: 0.35rem;
 
           dt {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.75rem;
-            font-weight: 700;
-            line-height: 1.5;
+            color: var(--mh-soft);
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.4;
           }
 
           dd {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 600;
             line-height: 1.4;
             margin: 0;
             overflow-wrap: anywhere;
           }
         }
 
-        .poster-details-empty {
-          color: rgba(255, 255, 255, 0.75);
-          font-size: 0.75rem;
-          font-style: italic;
-          margin: 0;
-        }
-
-        // The streaming strip, under a hairline.
         .where-to-watch {
-          border-top: 1px solid rgba(255, 255, 255, 0.3);
-          color: white;
-          margin-top: 0.75rem;
-          padding-top: 0.75rem;
+          column-gap: 1rem;
+          justify-content: flex-start !important;
+          margin-top: 0;
 
           .where-to-watch-link {
             justify-content: flex-start !important;
@@ -449,16 +503,31 @@ export default {
             background: none;
             border: none;
             box-shadow: none;
+            column-gap: 1rem;
             padding: 0;
+          }
+
+          .where-to-watch-empty {
+            color: var(--mh-soft);
+            font-size: 0.85rem;
+            font-style: normal;
+            font-weight: 600;
+            opacity: 1;
           }
         }
 
         .poster-details-google {
-          color: white;
-          display: inline-block;
-          font-size: 0.8rem;
-          margin-top: 0.75rem;
-          text-decoration: underline;
+          align-items: center;
+          border-top: 1px solid var(--mh-line);
+          color: var(--mh-blue-dark);
+          display: flex;
+          font-size: 0.9rem;
+          font-weight: 700;
+          gap: 4px;
+          margin-top: 14px;
+          min-height: 44px;
+          padding-top: 10px;
+          text-decoration: none;
         }
       }
 
@@ -514,6 +583,11 @@ export default {
           top: 14px;
           transform: rotate(-45deg);
           width: 140px;
+        }
+
+        // The ribbon belongs to the picture, which the open card is covering.
+        &.is-open .draw-band {
+          opacity: 0;
         }
 
         img {
