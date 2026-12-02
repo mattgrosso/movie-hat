@@ -5,10 +5,9 @@
          buttons above the banner". The menu is the three lines in the row
          under the logo; the hat's name and the bug button are inside it.
 
-         This strip is all that stays pinned. iOS 26+ fades whatever passes
-         under the top edge of an installed web app; a solid strip the colour
-         of the wall, as tall as the status bar, gives the fade something
-         plain to sit on while the page scrolls underneath. -->
+         This line is all that stays pinned: 8px of the wall's colour at
+         the very top of the installed app, which stops iOS fading the page
+         as it scrolls under the top edge. See --top-strip in App.vue. -->
     <div class="top-edge" aria-hidden="true"></div>
     <div class="header">
       <h1 @click="$router.push('/');">
@@ -298,9 +297,11 @@ export default {
     display: contents;
 
     .top-edge {
-      background: var(--mh-wall);
-      height: var(--safe-top, 0px);
-      position: sticky;
+      background-color: var(--mh-wall);
+      height: calc(var(--safe-top, 0px) + var(--top-strip, 0px));
+      left: 0;
+      position: fixed;
+      right: 0;
       top: 0;
       z-index: 1020;
     }
@@ -316,7 +317,8 @@ export default {
     }
 
     .header {
-      padding-top: 12px;
+      /* Starts below the pinned line, so the line covers nothing. */
+      padding-top: calc(12px + var(--safe-top, 0px) + var(--top-strip, 0px));
       position: relative;
 
       /* The frame, the mat, the band: the same three layers as a poster on

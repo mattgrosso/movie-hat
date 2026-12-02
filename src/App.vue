@@ -272,6 +272,24 @@ export default {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* The line that keeps the top edge clean (2026-12-02). iOS 26+ fades whatever
+   passes under the top edge of an installed web app unless a real, opaque,
+   full-width element at least 6px tall is pinned there; then it paints the
+   status bar in that element's colour, with no fade. In the installed app
+   the page starts BELOW the status bar and the safe-area inset is 0, so the
+   earlier strip (as tall as the inset) had no height at all and the logo
+   went fuzzy as it scrolled away. Measured in ~/code/sticky-lab (FINDINGS.md,
+   "Edge lab"). Nothing fixed may lie over the line. */
+:root {
+  --top-strip: 0px;
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --top-strip: 8px;
+  }
+}
+
 /* On a desktop the app used to stretch edge to edge — a 2000px-wide search
    box and a marquee like an aircraft carrier. One centered column keeps the
    phone layout intact (max-width is a no-op there) and makes every view

@@ -129,7 +129,8 @@ export default {
       max-height: calc(var(--safe-top, 0px) + 44px);
       padding-top: var(--safe-top, 0px);
       position: fixed;
-      top: 0;
+      /* Below the pinned line at the top of the installed app (App.vue). */
+      top: var(--top-strip, 0px);
       transform: translateX(-50%);
       transition: 0.25s max-height ease-in-out, 0.25s padding-top ease-in-out;
       overflow: hidden;
