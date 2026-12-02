@@ -503,7 +503,6 @@ export default {
         // now, so nothing new inside a card can inherit it.
         .draw-band {
           background: var(--mh-sage);
-          border: 2px solid #fff;
           color: var(--mh-ink);
           font-size: 0.65rem;
           font-weight: 700;

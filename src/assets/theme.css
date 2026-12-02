@@ -5,11 +5,13 @@
 
    The rules every screen follows:
    - Frames are square and black and are never buttons.
-   - Buttons are rounded and one sage green, with soft black words (Matt,
-     2026-12-02: "Let's try the sage option and make the buttons sage as
-     well"; it is also the icon's background and the posters' corner ribbon).
-     A quieter grey one sits beside it when a screen needs a second choice.
-     Red is only for deleting. Blue is the logo, links and ticks.
+   - Buttons are rounded and one blue: the logo's own blue, with soft black
+     words (Matt, 2026-12-02: "let's have the blue match the logo blue"; a
+     day of sage buttons "looks bad on the antique white background"). A
+     quieter grey one sits beside it when a screen needs a second choice.
+     Red is only for deleting.
+   - Sage green is for the posters' corner ribbons and the icon's background,
+     nothing else.
    - No all-caps anywhere.
    - Text is soft black on the wall; --mh-soft for the small print.
 
@@ -29,7 +31,7 @@
   --mh-blue-dark: #2b619e;
   --mh-blue-tint: #e6eef8;
   --mh-sage: #b9cdb0;
-  --mh-sage-dark: #a3ba99;
+  --mh-neon-dark: #5a93cf;
   --mh-red: #b5473c;
   --mh-red-dark: #9a3a30;
   --mh-green: #2f6f47;
@@ -104,18 +106,18 @@ body.body {
 .btn-primary,
 .btn-success {
   --bs-btn-color: var(--mh-ink);
-  --bs-btn-bg: var(--mh-sage);
-  --bs-btn-border-color: var(--mh-sage);
+  --bs-btn-bg: var(--mh-neon);
+  --bs-btn-border-color: var(--mh-neon);
   --bs-btn-hover-color: var(--mh-ink);
-  --bs-btn-hover-bg: var(--mh-sage-dark);
-  --bs-btn-hover-border-color: var(--mh-sage-dark);
+  --bs-btn-hover-bg: var(--mh-neon-dark);
+  --bs-btn-hover-border-color: var(--mh-neon-dark);
   --bs-btn-active-color: var(--mh-ink);
-  --bs-btn-active-bg: var(--mh-sage-dark);
-  --bs-btn-active-border-color: var(--mh-sage-dark);
+  --bs-btn-active-bg: var(--mh-neon-dark);
+  --bs-btn-active-border-color: var(--mh-neon-dark);
   --bs-btn-disabled-color: var(--mh-ink);
-  --bs-btn-disabled-bg: var(--mh-sage);
-  --bs-btn-disabled-border-color: var(--mh-sage);
-  --bs-btn-focus-shadow-rgb: 135, 169, 123;
+  --bs-btn-disabled-bg: var(--mh-neon);
+  --bs-btn-disabled-border-color: var(--mh-neon);
+  --bs-btn-focus-shadow-rgb: 107, 162, 220;
 }
 
 .btn-secondary,

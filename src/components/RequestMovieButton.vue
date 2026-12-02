@@ -219,18 +219,18 @@ export default {
     width: min(100%, 320px);
   }
 
-  // Idle state: the app's one button colour, sage (it was blue, and a purple of its own before that).
+  // Idle state: the app's one button colour, the logo's blue (it was a purple of its own).
   // Press feedback only: a phone keeps :hover stuck after a tap.
   .btn-request,
   .btn-request:disabled {
-    background: var(--mh-sage);
-    border-color: var(--mh-sage);
+    background: var(--mh-neon);
+    border-color: var(--mh-neon);
     color: var(--mh-ink);
   }
 
   .btn-request:active {
-    background: var(--mh-sage-dark);
-    border-color: var(--mh-sage-dark);
+    background: var(--mh-neon-dark);
+    border-color: var(--mh-neon-dark);
     color: var(--mh-ink);
   }
 

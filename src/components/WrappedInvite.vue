@@ -106,7 +106,7 @@ export default {
   }
 
   .wrapped-invite__go {
-    background: var(--mh-sage);
+    background: var(--mh-neon);
     border-radius: 6px;
     color: var(--mh-frame);
     flex-shrink: 0;
