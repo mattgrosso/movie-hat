@@ -185,6 +185,51 @@ export function readyCardFresh (readyParam, { now = Date.now(), storage = defaul
   return shownAt > 0 && now - shownAt < READY_CARD_LINGER_MS;
 }
 
+// The same news on the home screen (report of 2026-12-03, Matt: the
+// notification "takes me to the homepage of Movie Hat, which is fine, but it
+// be great if … that screen just said such and such movie is now
+// available"). A tap doesn't always reach the request screen — iOS can open
+// the installed app where it was left — so the home screen says it too: your
+// own requests that landed in the last day and whose card you haven't closed
+// on this device. Closing it here or on the request screen is one memory.
+export const HOME_READY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** Your movies that just arrived, newest first, not yet dealt with here. */
+export function freshlyReady (rows, email, { now = Date.now(), storage = defaultStorage() } = {}) {
+  if (!email || !rows) return [];
+  const cards = readReadyCards(storage);
+  return Object.entries(rows)
+    .filter(([key, row]) => row?.requestedBy === email &&
+      row.status === 'added' &&
+      typeof row.importedAt === 'number' &&
+      now - row.importedAt < HOME_READY_WINDOW_MS &&
+      isValidTmdbId(Number(key)) &&
+      cards.get(Number(key)) !== 0)
+    .map(([key, row]) => ({ ...row, tmdbId: Number(key) }))
+    .sort((a, b) => b.importedAt - a.importedAt);
+}
+
+/** Something of yours is still on its way, so a fresh read could bring news. */
+export function awaitingAny (rows, email) {
+  if (!email || !rows) return false;
+  return Object.values(rows).some((row) => row?.requestedBy === email && !isSettled(row));
+}
+
+// The service worker's word to an open app after a notification tap: go
+// here. iOS can ignore the worker's own navigate, so the app steers itself
+// (public/push-sw.js posts it, App.vue acts on it).
+export const PUSH_NAVIGATE_MESSAGE = 'movie-hat:navigate';
+
+/** The in-app route a notification URL points at, or null if it isn't ours. */
+export function routeFromPushUrl (url, origin) {
+  try {
+    const target = new URL(url, origin);
+    if (target.origin !== origin) return null;
+    const route = target.hash.replace(/^#/, '');
+    return route.startsWith('/') ? route : null;
+  } catch { return null; }
+}
+
 /** This movie's card has been dealt with; don't show it again on this device. */
 export function dismissReadyCard (readyParam, { storage = defaultStorage() } = {}) {
   const tmdbId = Number(readyParam);

@@ -36,6 +36,7 @@ import { reloadForUpdate, isSafeMomentForReload, shouldAutoAttempt, markUpdateLa
 import { flushStashedBugReports } from "./utils/bugReports.js";
 import { refreshSubscriptionIfGranted, clearBadgeOnOpen } from "./utils/push.js";
 import { repairPrecacheIfEmptied } from "./utils/precacheRepair.js";
+import { PUSH_NAVIGATE_MESSAGE, routeFromPushUrl } from "./utils/requestMovie.js";
 
 export default {
   name: 'Movie-Hat',
@@ -208,6 +209,15 @@ export default {
       refreshSubscriptionIfGranted();
       clearBadgeOnOpen();
     }
+
+    // A notification tapped while the app was open: the service worker
+    // says where it was meant to land (public/push-sw.js), because iOS may
+    // not have moved us there itself.
+    navigator.serviceWorker?.addEventListener('message', (event) => {
+      if (event.data?.type !== PUSH_NAVIGATE_MESSAGE) return;
+      const route = routeFromPushUrl(event.data.url, window.location.origin);
+      if (route && route !== this.$route.fullPath) this.$router.push(route).catch(() => {});
+    });
 
     // visibilitychange alone is unreliable on iOS, particularly for a
     // home-screen-installed PWA — it sometimes just doesn't fire when the

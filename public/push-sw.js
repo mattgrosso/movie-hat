@@ -44,6 +44,14 @@ self.addEventListener('notificationclick', (event) => {
     for (const client of clientList) {
       if ('focus' in client) {
         await client.focus();
+        // Tell the app itself too. iOS can leave an installed app on the
+        // screen it was left on and ignore navigate() below (report of
+        // 2026-12-03: the "ready" notification opened the home screen), so
+        // App.vue steers its own router on this message. The string is
+        // PUSH_NAVIGATE_MESSAGE in src/utils/requestMovie.js.
+        if (navigate !== '/') {
+          try { client.postMessage({ type: 'movie-hat:navigate', url: navigate }); } catch (e) { /* gone */ }
+        }
         if ('navigate' in client && navigate !== '/') {
           try { await client.navigate(navigate); } catch (e) { /* cross-origin or detached */ }
         }

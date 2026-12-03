@@ -6,13 +6,14 @@
     <Teleport to="#header-lead">
       <AddMovie/>
     </Teleport>
+    <HomeReady :requests="requests"/>
     <DrawMovie/>
     <p class="current-count">
       <span v-if="moviesInHat === 1">1 movie in {{ hatName }}</span>
       <span v-else>{{ moviesInHat || 0 }} movies in {{ hatName }}</span>
     </p>
     <WrappedInvite v-if="showWrappedInvite" :year="wrappedYearLabel"/>
-    <History v-if="showHistory" ref="history"/>
+    <History v-if="showHistory" ref="history" :requests="requests"/>
     <div class="back-to-top" :class="{hidden: !showBackToTop}" @click="scrollToTop">
       <span>Back to top</span>
     </div>
@@ -24,6 +25,9 @@ import AddMovie from "./AddMovie.vue";
 import DrawMovie from "./DrawMovie.vue";
 import WrappedInvite from "./WrappedInvite.vue";
 import History from "./History.vue";
+import HomeReady from "./HomeReady.vue";
+import { dbGet } from '../store/db.js';
+import { awaitingAny, listenForForeground } from '../utils/requestMovie.js';
 import { isWrappedSeason, wrappedYear } from "../assets/javascript/wrapped.js";
 
 export default {
@@ -31,11 +35,18 @@ export default {
     AddMovie,
     DrawMovie,
     WrappedInvite,
-    History
+    History,
+    HomeReady
   },
   data () {
     return {
-      showBackToTop: false
+      showBackToTop: false,
+      // tmdbId → request row, read once for the history's request buttons
+      // and the "ready to watch" card (requesters only — the rules let
+      // nobody else list the node). Null until it's in.
+      requests: null,
+      loadingRequests: false,
+      stopListeningForForeground: null
     }
   },
   async mounted () {
@@ -55,11 +66,36 @@ export default {
   },
   created () {
     window.addEventListener('scroll', this.handleScroll);
+    // Back in front of someone — maybe from the "ready" notification while
+    // the app sat on this screen. Read again only when something of theirs
+    // was still on its way; otherwise there is no news to fetch.
+    this.stopListeningForForeground = listenForForeground(() => {
+      if (awaitingAny(this.requests, this.$store.state.email)) this.loadRequests();
+    });
   },
   unmounted () {
     window.removeEventListener('scroll', this.handleScroll);
+    this.stopListeningForForeground?.();
+  },
+  watch: {
+    // Watches the GETTER, not the email: the approved-user half of the
+    // answer arrives asynchronously with the `siteUsers` row, after the
+    // email is already set.
+    requestsAllowed: {
+      immediate: true,
+      handler (allowed) {
+        if (allowed) this.loadRequests();
+        else this.requests = null;
+      }
+    }
   },
   computed: {
+    // Whether this account may read the `requests` node at all. Two ways to
+    // qualify (the hard-coded three, or an approved `siteUsers` row) and the
+    // store getter is the one place that knows both.
+    requestsAllowed () {
+      return this.$store.getters.mayRequestMovies;
+    },
     showHistory () {
       return this.$store.state.history ? this.$store.state.history.length : false;
     },
@@ -79,6 +115,19 @@ export default {
     }
   },
   methods: {
+    async loadRequests () {
+      if (this.loadingRequests) return;
+      this.loadingRequests = true;
+      try {
+        this.requests = (await dbGet('requests')) || {};
+      } catch (error) {
+        // Offline or refused: no buttons and no card, rather than errors.
+        // A failed re-read keeps what was already shown.
+        console.warn('Could not read movie requests', error);
+      } finally {
+        this.loadingRequests = false;
+      }
+    },
     handleScroll () {
       // History only renders when there IS history — on an empty hat this
       // ref is absent and every scroll event used to throw.

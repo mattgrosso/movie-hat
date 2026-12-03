@@ -138,12 +138,18 @@ import ordinal from "ordinal-js";
 import RequestMovieButton from './RequestMovieButton.vue';
 import WhereToWatch from './WhereToWatch.vue';
 import { historyDetailCard } from '../assets/javascript/historyDetails.js';
-import { dbGet } from '../store/db.js';
 
 export default {
   components: {
     RequestMovieButton,
     WhereToWatch
+  },
+  props: {
+    // tmdbId → request row, read ONCE for the whole list by the home screen
+    // (Hat.vue), which also uses it for the "ready to watch" card. Null until
+    // it's in, or for anyone who may not request, so no button renders before
+    // it has its row.
+    requests: { type: Object, default: null }
   },
   data () {
     return {
@@ -155,41 +161,10 @@ export default {
       // tmdbId → runtime in minutes. Not on the stored record (every one was
       // saved from TMDB's search response, which omits runtime), so the panel
       // fetches it the first time it opens and keeps it for the session.
-      runtimes: {},
-      // tmdbId → request row, read ONCE for the whole list (requesters
-      // only — the rules let nobody else list the node). Null until it's
-      // in, so no button renders before it has its row.
-      requests: null
-    }
-  },
-  watch: {
-    // Watches the GETTER, not the email: the approved-user half of the
-    // answer arrives asynchronously with the `siteUsers` row, after the
-    // email is already set.
-    requestsAllowed: {
-      immediate: true,
-      async handler (allowed) {
-        if (!allowed) {
-          this.requests = null;
-          return;
-        }
-        try {
-          this.requests = (await dbGet('requests')) || {};
-        } catch (error) {
-          // Offline or refused: no buttons, rather than a page of errors.
-          console.warn('Could not read movie requests', error);
-          this.requests = null;
-        }
-      }
+      runtimes: {}
     }
   },
   computed: {
-    // Whether this account may read the `requests` node at all. Two ways to
-    // qualify (the hard-coded three, or an approved `siteUsers` row) and the
-    // store getter is the one place that knows both.
-    requestsAllowed () {
-      return this.$store.getters.mayRequestMovies;
-    },
     history () {
       return this.$store.state.history;
     },
