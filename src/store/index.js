@@ -118,6 +118,10 @@ export default createStore({
     // True between tapping Draw and the reveal on the drawn-movie screen —
     // that screen plays the hat animation while this is set.
     drawRevealPending: false,
+    // True while the home screen's add box has text in it. Draw a movie
+    // steps back (outline, off) so the thumb finds Add instead (report of
+    // 2026-12-04: the two sat together and Draw looked like the next step).
+    addBoxHasText: false,
     movieChoices: null,
     // A human-readable problem the UI should show. Failures used to go only
     // to the console, which is how an outage looked like an empty app.
@@ -241,6 +245,9 @@ export default createStore({
     },
     setDrawRevealPending (state, value) {
       state.drawRevealPending = Boolean(value);
+    },
+    setAddBoxHasText (state, value) {
+      state.addBoxHasText = Boolean(value);
     },
     setMovieChoices (state, value) {
       state.movieChoices = value;

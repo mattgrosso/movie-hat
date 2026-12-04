@@ -1,9 +1,9 @@
 <template>
   <div class="add-movie">
-    <form @submit.prevent="addMovie">
-      <!-- No Search button: return on the keyboard sends it (enterkeyhint
-           labels that key "search" on a phone). The spinner sits in the box
-           itself, where the typing was. -->
+    <form :class="{'has-text': hasText}" @submit.prevent="addMovie">
+      <!-- Return on the keyboard sends it (enterkeyhint labels that key
+           "search" on a phone). The Add button only shows once there is
+           something to add, and the spinner rides on it while searching. -->
       <input
         class="form-control"
         placeholder="Add a movie"
@@ -14,10 +14,16 @@
         autocomplete="off"
         v-model="movieTitle"
       />
-      <span v-if="loading" class="add-movie__busy" role="status">
-        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-        <span class="visually-hidden">Searching</span>
-      </span>
+      <button
+        v-if="hasText || loading"
+        type="submit"
+        class="btn btn-primary add-movie__go"
+        :disabled="loading"
+      >
+        <span v-if="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span v-if="loading" class="visually-hidden">Searching</span>
+        <span v-else>Add</span>
+      </button>
     </form>
     <p v-if="message" class="add-movie__message">{{ message }}</p>
   </div>
@@ -33,6 +39,23 @@ export default {
       message: null,
       showMessageCtas: false
     }
+  },
+  computed: {
+    hasText () {
+      return Boolean(this.movieTitle && this.movieTitle.trim());
+    }
+  },
+  watch: {
+    hasText: {
+      handler (value) {
+        this.$store.commit('setAddBoxHasText', value);
+      },
+      immediate: true
+    }
+  },
+  beforeUnmount () {
+    // Leaving home (picking a movie, or anywhere else) hands Draw back.
+    this.$store.commit('setAddBoxHasText', false);
   },
   methods: {
     async addMovie () {
@@ -160,6 +183,9 @@ export default {
     width: 100%;
 
     form {
+      align-items: center;
+      display: flex;
+      gap: 8px;
       position: relative;
     }
 
@@ -167,16 +193,16 @@ export default {
       /* 16px keeps iOS from zooming the page when the box takes focus. */
       font-size: 1rem;
       height: 44px;
+      min-width: 0;
       // The browser's own search-field chrome fights the house look.
       -webkit-appearance: none;
       appearance: none;
     }
 
-    .add-movie__busy {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
+    .add-movie__go {
+      flex-shrink: 0;
+      height: 44px;
+      min-width: 64px;
     }
 
     // Under the box, over whatever is below: it comes and goes, and the row

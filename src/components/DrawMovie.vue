@@ -2,8 +2,9 @@
   <div class="draw-movie">
     <button
       class="btn btn-primary btn-lg"
+      :class="{'draw-movie__quiet': typing}"
       @click="drawMovie"
-      :disabled="!moviesInHat || !$store.getters.hatIsFresh"
+      :disabled="typing || !moviesInHat || !$store.getters.hatIsFresh"
     >
       Draw a movie
     </button>
@@ -29,6 +30,10 @@ export default {
   computed: {
     movieHatTitle () {
       return this.$store.state.movieHatTitle;
+    },
+    // Something is in the add box: Add is the next step, not Draw.
+    typing () {
+      return this.$store.state.addBoxHasText;
     },
     moviesInHat () {
       return this.$store.state.movieHat?.length;
@@ -141,9 +146,19 @@ export default {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  padding: 20px 16px 10px;
+  // Clear air between the add box above and this, so they read as two
+  // different things (report of 2026-12-04).
+  padding: 36px 16px 10px;
   position: relative;
   width: 100%;
+
+  // While the add box has text: an outline, so the bold blue is Add's.
+  .draw-movie__quiet:disabled {
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-color: var(--mh-blue);
+    --bs-btn-disabled-border-color: var(--mh-blue);
+    --bs-btn-disabled-opacity: 0.45;
+  }
 
   .message {
     color: var(--mh-ink);

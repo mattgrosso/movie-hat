@@ -1,8 +1,8 @@
 <template>
   <div class="hat col-12">
     <!-- The search box sits in the row under the logo, beside the menu
-         (Header.vue owns the row). Typing a title and pressing return is the
-         whole of adding a movie, so it has no button of its own. -->
+         (Header.vue owns the row). Its Add button appears once there is
+         text, and Draw steps back to an outline until the box is empty. -->
     <Teleport to="#header-lead">
       <AddMovie/>
     </Teleport>
