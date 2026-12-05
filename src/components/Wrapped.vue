@@ -148,6 +148,7 @@
       v-if="current < slides.length - 1"
       type="button"
       class="wrapped__next"
+      data-pin-bottom
       aria-label="Next"
       @click="go(current + 1)"
     >
