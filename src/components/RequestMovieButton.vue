@@ -32,7 +32,7 @@
         <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
         <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
       </svg>
-      {{ chosen && canRequest ? 'Request this version' : label }}
+      {{ chosen && canRequest ? 'Request this version' : shownLabel }}
     </button>
     <!-- Cancelling a back order (Matt, 2026-11-23). Two taps: the link,
          then "Yes, cancel" — so a stray tap can't drop a film somebody has
@@ -61,7 +61,7 @@
     </button>
     <p v-if="chosen && canReplace && !compact" class="request-movie__note m-0">It replaces your copy when it arrives. Until then, the one you have stays.</p>
     <button
-      v-if="(canRequest || canReplace) && !compact"
+      v-if="(canRequest || canReplace) && !compact && !noVersions"
       type="button"
       class="btn btn-link btn-sm request-movie__versions-link"
       :aria-expanded="showVersions"
@@ -70,7 +70,7 @@
       {{ showVersions ? 'Hide versions' : (chosen ? 'Change version' : (canReplace ? 'Get a different version' : 'Choose a version')) }}
     </button>
     <VersionPanel
-      v-if="showVersions && (canRequest || canReplace) && !compact && email"
+      v-if="showVersions && (canRequest || canReplace) && !compact && !noVersions && email"
       :tmdb-id="movie.id"
       :email="email"
       :chosen="chosen && chosen.infoHash"
@@ -135,7 +135,14 @@ export default {
     // node already — `null` for "none". Leave undefined and the button
     // reads its own. This is what keeps a hundred buttons from making a
     // hundred reads on the home page.
-    initialRow: { type: Object, default: undefined }
+    initialRow: { type: Object, default: undefined },
+    // The wording before anything has been asked for, where the place calls
+    // for its own ("Request from Cineplex" in a poster's details card, Matt,
+    // 2026-12-05). Every later state keeps the shared labels.
+    idleLabel: { type: String, default: null },
+    // No "Choose a version" here: a small card has no room for the panel,
+    // and the drawn-movie screen still offers it.
+    noVersions: { type: Boolean, default: false }
   },
   setup (props) {
     const store = useStore();
@@ -163,6 +170,10 @@ export default {
       { immediate: true }
     );
     onBeforeUnmount(stop);
+
+    const shownLabel = computed(() => (
+      props.idleLabel && !requesting.value && !row.value?.status ? props.idleLabel : label.value
+    ));
 
     const buttonClass = computed(() => {
       const status = row.value?.status;
@@ -202,7 +213,7 @@ export default {
     // Once requested, the panel has done its job.
     watch(row, (r) => { if (r && r.status !== 'error' && r.status !== 'cancelled') showVersions.value = false; });
 
-    return { signedIn, row, requesting, error, label, note, progress, settled, canRequest, canForceNow, canCancelNow, confirmingCancel, request, force, cancel, buttonClass, tooltip, showVersions, chosen, email, toggleVersions, canReplace };
+    return { signedIn, row, requesting, error, label, shownLabel, note, progress, settled, canRequest, canForceNow, canCancelNow, confirmingCancel, request, force, cancel, buttonClass, tooltip, showVersions, chosen, email, toggleVersions, canReplace };
   }
 };
 </script>

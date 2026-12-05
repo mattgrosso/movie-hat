@@ -108,6 +108,22 @@
               show-empty
             />
 
+            <!-- Requesting lives in the card now, not under the frame (Matt,
+                 2026-12-05: "move that into the details panel... a link in
+                 there that says request from Cineplex"). Only for whoever
+                 may request: `requests` stays null for everyone else, and the
+                 button hides itself too. It is read once for the whole wall,
+                 so the button gets its row instead of reading its own. Taps
+                 in here keep the card open (see closeDetailsUnlessLink). -->
+            <div v-if="requests" class="poster-details-request">
+              <RequestMovieButton
+                :movie="movie"
+                :initial-row="requests[movie.id] || null"
+                idle-label="Request from Cineplex"
+                no-versions
+              />
+            </div>
+
             <a
               class="poster-details-google"
               :href="googleSearchUrl(movie)"
@@ -119,15 +135,6 @@
           </div>
         </Transition>
         </div>
-        <!-- Matt only (the button hides itself for everyone else). Rendered
-             once the requests index is in, so each button gets its row
-             rather than reading its own. -->
-        <RequestMovieButton
-          v-if="requests"
-          :movie="movie"
-          :initial-row="requests[movie.id] || null"
-          compact
-        />
       </li>
     </ul>
   </div>
@@ -194,9 +201,11 @@ export default {
     googleSearchUrl (movie) {
       return `https://www.google.com/search?q=${encodeURIComponent(`${movie.title} movie`)}`;
     },
-    // The streaming and Google links inside the overlay keep their own jobs.
+    // The streaming and Google links inside the overlay keep their own jobs,
+    // and so does the request section: tapping Request, Force or Cancel must
+    // not shut the card on the answer.
     closeDetailsUnlessLink (event) {
-      if (event.target.closest('a')) return;
+      if (event.target.closest('a, .poster-details-request')) return;
       this.detailsOpenFor = null;
     },
     // One lookup per movie per session. A failure is silent: the Runtime row
@@ -361,12 +370,6 @@ export default {
         display: none;
       }
 
-      .request-movie {
-        // Tucked under the frame; the li is flex-wrap so this takes its
-        // own line, and the negative margin closes most of the gap.
-        margin-top: -0.35rem;
-      }
-
       .poster-frame {
         position: relative;
         width: 100%;
@@ -488,6 +491,55 @@ export default {
             font-style: normal;
             font-weight: 600;
             opacity: 1;
+          }
+        }
+
+        // Same hairline and blue words as the Google link under it; the
+        // colour carries the state once there is one (grey while it's on
+        // its way, green when it's in, red on a failure).
+        .poster-details-request {
+          border-top: 1px solid var(--mh-line);
+          margin-top: 14px;
+          padding-top: 10px;
+
+          .request-movie {
+            align-items: flex-start;
+          }
+
+          .request-movie .btn {
+            background: none;
+            border: 0;
+            color: var(--mh-blue-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+            min-height: 44px;
+            opacity: 1;
+            padding: 0;
+            text-align: left;
+            width: auto;
+
+            &.btn-secondary { color: var(--mh-soft); }
+            &.btn-success { color: var(--mh-green); }
+            &.btn-danger { color: var(--mh-red); }
+          }
+
+          // Force keeps its amber: it is the bigger lever and should look it.
+          .request-movie .btn.btn-force {
+            background: #ffc107;
+            border: 1px solid var(--mh-amber);
+            color: #212529;
+            min-height: 36px;
+            padding: 0.3rem 0.9rem;
+          }
+
+          .request-movie__cancel,
+          .request-movie__progress {
+            justify-content: flex-start;
+          }
+
+          .request-movie__note,
+          .request-movie__error {
+            text-align: left;
           }
         }
 
