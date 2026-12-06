@@ -51,11 +51,11 @@
         </div>
       </section>
 
-      <section v-if="stats.addedBy.length" class="wrapped__slide" data-slide="pickers" :class="{ 'is-in': seen.pickers }">
+      <section v-if="stats.pickers.length" class="wrapped__slide" data-slide="pickers" :class="{ 'is-in': seen.pickers }">
         <div class="wrapped__body">
           <h3 class="wrapped__heading rise">Whose picks got drawn</h3>
           <ul class="wrapped__leaderboard">
-            <li v-for="(person, index) in stats.addedBy.slice(0, 6)" :key="person.name" :style="`--i: ${index}`">
+            <li v-for="(person, index) in stats.pickers" :key="person.name" :style="`--i: ${index}`">
               <span class="name">{{ person.name }}</span>
               <span class="track"><span class="bar" :style="`width: ${barWidth(person.count)}%`"></span></span>
               <span class="count">{{ person.count }}</span>
@@ -189,7 +189,7 @@ export default {
       return wrappedStats(this.$store.state.history || [], this.$store.state.movieHat || [], year);
     },
     topCount () {
-      return this.stats.addedBy[0]?.count || 1;
+      return Math.max(1, ...this.stats.pickers.map((person) => person.count));
     },
     busiestCount () {
       return this.stats.busiestMonth?.count || 1;

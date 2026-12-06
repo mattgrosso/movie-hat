@@ -2,7 +2,7 @@
 // counts the wrong year (or divides by zero on an empty hat) would be
 // embarrassing on exactly the one day a year anybody looks at it.
 import { describe, it, expect } from 'vitest';
-import { wrappedStats, waitInDays, isWrappedSeason, wrappedYear } from '../assets/javascript/wrapped.js';
+import { wrappedStats, waitInDays, isWrappedSeason, wrappedYear, pickerRows } from '../assets/javascript/wrapped.js';
 
 const day = 24 * 60 * 60 * 1000;
 const at = (iso) => Date.parse(iso);
@@ -87,6 +87,40 @@ describe('wrappedStats', () => {
       { name: 'Carrie', count: 2 },
       { name: 'Matt', count: 1 }
     ]);
+  });
+
+  it('gives draws with no name their own row, so the rows add up', () => {
+    const history = [
+      drawn({ addedBy: 'Carrie' }),
+      drawn({ addedBy: '' }),
+      drawn({ addedBy: undefined }),
+      drawn({ addedBy: '  ' })
+    ];
+
+    expect(wrappedStats(history, [], 2026).pickers).toEqual([
+      { name: 'No name', count: 3 },
+      { name: 'Carrie', count: 1 }
+    ]);
+  });
+
+  it('folds anyone past the fifth row into "Everyone else"', () => {
+    const names = ['A', 'A', 'A', 'B', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const rows = pickerRows(names.map((addedBy) => drawn({ addedBy })));
+
+    expect(rows).toHaveLength(6);
+    expect(rows[5]).toEqual({ name: 'Everyone else', count: 2 });
+  });
+
+  it('always has picker rows that add up to the drawn count', () => {
+    const pool = ['Matt', 'mattgrosso', 'Matt Grosso', 'Carrie', 'carrie@x.com', '', null, 'Sam', 'Jo', 'Lee', 'Pat', '!!'];
+    for (let size = 0; size < 60; size += 7) {
+      const history = Array.from({ length: size }, (_, i) => drawn({ addedBy: pool[(i * 5) % pool.length] }));
+      const stats = wrappedStats(history, [], 2026);
+      const total = stats.pickers.reduce((sum, person) => sum + person.count, 0);
+
+      expect(total).toBe(stats.drawnCount);
+      expect(stats.pickers.length).toBeLessThanOrEqual(6);
+    }
   });
 
   it('counts one person spelled two ways once, under the fuller name', () => {

@@ -51,6 +51,31 @@ function leaderboard (entries, field) {
   return tallyPeople(entries.map((entry) => entry?.[field]));
 }
 
+const NO_NAME = 'No name';
+const EVERYONE_ELSE = 'Everyone else';
+
+/**
+ * The "Whose picks got drawn" rows, which must add up to the big number
+ * (bug report, 2026-12-05: "we drew 45 but the total of who's got drawn
+ * doesn't add up to 45"). Draws nobody put a name on get a "No name" row,
+ * and past `limit` rows the rest fold into one "Everyone else" row instead
+ * of falling off the bottom.
+ */
+export function pickerRows (entries = [], limit = 6) {
+  const named = leaderboard(entries, 'addedBy');
+  const namedTotal = named.reduce((total, person) => total + person.count, 0);
+  const unnamed = entries.length - namedTotal;
+
+  const rows = unnamed > 0
+    ? [...named, { name: NO_NAME, count: unnamed }].sort((a, b) => b.count - a.count)
+    : named;
+  if (rows.length <= limit) return rows;
+
+  const kept = rows.slice(0, limit - 1);
+  const rest = rows.slice(limit - 1).reduce((total, person) => total + person.count, 0);
+  return [...kept, { name: EVERYONE_ELSE, count: rest }];
+}
+
 /**
  * The whole report.
  *
@@ -100,6 +125,7 @@ export function wrappedStats (history = [], inHat = [], year = new Date().getFul
     addedCount: addedThisYear.length,
     stillWaiting: (inHat || []).length,
     addedBy: leaderboard(drawn, 'addedBy'),
+    pickers: pickerRows(drawn),
     addedByThisYear: leaderboard(addedThisYear, 'addedBy'),
     byMonth,
     busiestMonth,
