@@ -67,9 +67,14 @@ export default {
   created () {
     window.addEventListener('scroll', this.handleScroll);
     // Back in front of someone — maybe from the "ready" notification while
-    // the app sat on this screen. Read again only when something of theirs
-    // was still on its way; otherwise there is no news to fetch.
+    // the app sat on this screen. Read requests again only when something of
+    // theirs was still on its way; otherwise there is no news to fetch.
+    //
+    // The hat is followed live (hatLive.js), but iPhone drops that line while
+    // the app sleeps, so coming back also reads the hat once — skipped when
+    // a copy landed in the last 30 seconds.
     this.stopListeningForForeground = listenForForeground(() => {
+      this.$store.dispatch('getHat', { reuseFresh: true });
       if (awaitingAny(this.requests, this.$store.state.email)) this.loadRequests();
     });
   },

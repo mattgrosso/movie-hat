@@ -1,6 +1,8 @@
 import { createStore } from 'vuex'
 import { dbGet, dbPatch, dbPut, hatPath, resolveHatKey } from './db.js'
 import { buildMirrorFeed } from '../assets/javascript/mirrorFeed.js'
+import { createHatLive, liveHatTarget, liveHatTargetId } from '../assets/javascript/hatLive.js'
+import { subscribeToHat } from './hatLiveDb.js'
 import { readHatCache, writeHatCache, clearHatCache, hatCacheEmail } from '../assets/javascript/hatCache.js'
 import { initializeApp } from "firebase/app";
 import { siteUserState, mayRequestMovies, mayApprove, buildSiteUser, siteUserPath } from "../utils/siteAccess.js";
@@ -89,8 +91,36 @@ function hatCachePlugin (store) {
   });
 }
 
+// Follows the current hat live (hatLive.js): whenever the signed-in account,
+// the hat, or its key changes, the listener moves with it; signed out or no
+// hat, it stops. Every copy that arrives goes through applyLiveHat.
+function hatLivePlugin (store) {
+  const live = createHatLive({
+    subscribe: subscribeToHat,
+    onHat: (target, data) => store.dispatch('applyLiveHat', { target, data })
+  });
+  store.watch(
+    (state) => liveHatTargetId(liveHatTarget(state)),
+    () => live.follow(liveHatTarget(store.state)),
+    { immediate: true }
+  );
+}
+
+// The hat as the database holds it, turned into what the store keeps, and
+// committed. Shared by a read (getHat) and a live update (applyLiveHat).
+function commitHatData (context, data, dbKey) {
+  const toList = (node) => Object.keys(node || {}).map((key) => ({ ...node[key], dbKey: key }));
+  context.commit('setAppError', null);
+  context.commit('setMembers', data.members);
+  context.commit('setMovieHat', toList(data.movies));
+  context.commit('setHistory', toList(data.history));
+  context.commit('setMirrorFeedKey', data.mirrorFeedKey);
+  context.commit('setHatLoaded', { hatKey: dbKey, at: Date.now() });
+  context.dispatch('publishMirrorFeedIfStale');
+}
+
 export default createStore({
-  plugins: [hatCachePlugin],
+  plugins: [hatCachePlugin, hatLivePlugin],
   state: {
     // Restored here, at creation, so every component sees the remembered
     // values from its first render — this used to be scattered across
@@ -462,33 +492,18 @@ export default createStore({
         return;
       }
 
-      if (data) {
-        let hatAsArray = [];
+      if (data) commitHatData(context, data, dbKey);
+    },
 
-        if (data.movies) {
-          hatAsArray = Object.keys(data.movies).map((key) => {
-            const movie = { ...data.movies[key], dbKey: key };
-            return movie;
-          });
-        }
-
-        let history = [];
-
-        if (data.history) {
-          history = Object.keys(data.history).map((key) => {
-            const movie = { ...data.history[key], dbKey: key };
-            return movie;
-          });
-        }
-
-        context.commit('setAppError', null);
-        context.commit('setMembers', data.members);
-        context.commit('setMovieHat', hatAsArray);
-        context.commit('setHistory', history);
-        context.commit('setMirrorFeedKey', data.mirrorFeedKey);
-        context.commit('setHatLoaded', { hatKey: dbKey, at: Date.now() });
-        context.dispatch('publishMirrorFeedIfStale');
-      }
+    /**
+     * A copy of the hat from the live listener. Ignored if it isn't the
+     * current hat any more (a switch landed first) or the hat is gone (null:
+     * deleted, or we lost access - the next read says which).
+     */
+    applyLiveHat (context, { target, data }) {
+      if (!data || !target) return;
+      if (target.hatKey !== context.state.dbKeyForHatTitle) return;
+      commitHatData(context, data, target.hatKey);
     },
 
     // ------------------------------------------------------------------
