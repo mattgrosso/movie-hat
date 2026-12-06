@@ -92,17 +92,31 @@
               {{ askerName(row) }}
             </span>
           </span>
-          <span class="request-a-movie__mine-state" :class="`is-${row.status}`">{{ shortLabel(row) }}</span>
           <!-- Cancelling a back order (Matt, 2026-11-23: "There should be a
                way for me to cancel a backorder from the UI"). Two taps, so a
-               stray one can't drop a film somebody has waited weeks for. -->
-          <span v-if="mayCancel(row)" class="request-a-movie__mine-cancel">
-            <template v-if="confirmingCancel === row.tmdbId">
-              Stop looking for it?
-              <button type="button" class="request-a-movie__mine-yes" @click="cancelRow(row)">Yes, cancel</button>
-              <button type="button" class="request-a-movie__mine-link" @click="confirmingCancel = null">Keep it</button>
-            </template>
-            <button v-else type="button" class="request-a-movie__mine-chip" @click="confirmingCancel = row.tmdbId">Cancel back order</button>
+               stray one can't drop a film somebody has waited weeks for.
+               2026-12-06: the cancel hides behind the "Back order" label
+               itself (an always-on chip line made those rows taller than the
+               rest); tapping the label opens "Stop looking for it?" under
+               the row, tapping it again or "Keep it" closes it. -->
+          <button
+            v-if="mayCancel(row)"
+            type="button"
+            class="request-a-movie__mine-state request-a-movie__mine-toggle"
+            :class="[`is-${row.status}`, { 'is-open': confirmingCancel === row.tmdbId }]"
+            :aria-expanded="confirmingCancel === row.tmdbId ? 'true' : 'false'"
+            @click="toggleCancel(row)"
+          >
+            {{ shortLabel(row) }}
+            <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1.6 4.6a1 1 0 0 1 1.4 0L8 9.6l5-5a1 1 0 1 1 1.4 1.4l-5.7 5.7a1 1 0 0 1-1.4 0L1.6 6a1 1 0 0 1 0-1.4"/>
+            </svg>
+          </button>
+          <span v-else class="request-a-movie__mine-state" :class="`is-${row.status}`">{{ shortLabel(row) }}</span>
+          <span v-if="mayCancel(row) && confirmingCancel === row.tmdbId" class="request-a-movie__mine-cancel">
+            Stop looking for it?
+            <button type="button" class="request-a-movie__mine-yes" @click="cancelRow(row)">Yes, cancel</button>
+            <button type="button" class="request-a-movie__mine-link" @click="confirmingCancel = null">Keep it</button>
           </span>
           <p v-if="cancelError && cancelError.tmdbId === row.tmdbId" class="request-a-movie__mine-error">{{ cancelError.message }}</p>
           <span v-if="progressFor(row)" class="request-a-movie__mine-bar" :class="{ 'is-held': progressFor(row).heldBy }" aria-hidden="true">
@@ -254,6 +268,10 @@ export default {
     },
     mayCancel (row) {
       return canCancel(row, this.email);
+    },
+    // One row open at a time: opening another closes the last.
+    toggleCancel (row) {
+      this.confirmingCancel = this.confirmingCancel === row.tmdbId ? null : row.tmdbId;
     },
     async cancelRow (row) {
       this.confirmingCancel = null;
@@ -560,19 +578,20 @@ export default {
     margin-top: -0.35rem;
   }
 
-  // Report, 2026-11-23: the old light-purple link was "lavender on a blue
-  // background", nearly unreadable. The cancel is a small chip in the same
-  // dark tint as the nudge box; "Yes, cancel" is solid white so the step
-  // that does something stands out; "Keep it" is a plain white link.
-  &__mine-chip {
-    background: var(--mh-panel);
+  // The "Back order" label, when you may cancel it (2026-12-06): still
+  // reads as a status, not a button, with a small arrow saying it opens.
+  &__mine-toggle {
+    align-items: center;
+    background: none;
     border: 0;
-    border-radius: var(--mh-radius);
-    color: var(--mh-ink);
-    font-size: 0.75rem;
-    padding: 0.25rem 0.7rem;
+    display: inline-flex;
+    font-family: inherit;
+    gap: 0.3rem;
+    line-height: inherit;
+    padding: 0;
 
-    &:active { background: var(--mh-line); }
+    svg { transition: transform 0.15s; }
+    &.is-open svg { transform: rotate(180deg); }
   }
 
   &__mine-link {
