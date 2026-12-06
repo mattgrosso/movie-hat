@@ -423,7 +423,9 @@ export function requestLabel (row, { requesting = false, short = false } = {}) {
       // yet is a search, not a download.
       if (row.stage === 'searching') return short ? 'Looking…' : 'Looking for a copy…';
       if (isCancelling(row)) return short ? 'Cancelling…' : 'Cancelling the back order…';
-      if (row.stage === 'backorder') return short ? 'Back order' : 'On back order';
+      // Short label says "On" too (Matt, 2026-12-06): a bare "Back order" read like
+      // a button to back-order the film, not news that it already is.
+      if (row.stage === 'backorder') return 'On back order';
       if (row.stage === 'importing') return short ? 'Adding to Plex' : 'Adding to Plex…';
       // In a list there is no room for the bar, so the number rides in the label.
       const progress = short ? downloadProgress(row) : null;

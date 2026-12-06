@@ -713,7 +713,7 @@ describeBackorder('back order', () => {
   const row = { status: 'added', stage: 'backorder', title: 'Brazil', backorderedAt: now - DAY, nextCheckAt: now + 2.5 * DAY };
   itBackorder('says it is on back order, with no bar, and is not finished', () => {
     expectBackorder(labelBo(row)).toBe('On back order');
-    expectBackorder(labelBo(row, { short: true })).toBe('Back order');
+    expectBackorder(labelBo(row, { short: true })).toBe('On back order');
     expectBackorder(noteBo(row)).toMatch(/back order/);
     expectBackorder(progressBo(row)).toBeNull();
     expectBackorder(settledBo(row)).toBe(false);

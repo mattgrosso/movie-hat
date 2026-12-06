@@ -95,7 +95,7 @@
           <!-- Cancelling a back order (Matt, 2026-11-23: "There should be a
                way for me to cancel a backorder from the UI"). Two taps, so a
                stray one can't drop a film somebody has waited weeks for.
-               2026-12-06: the cancel hides behind the "Back order" label
+               2026-12-06: the cancel hides behind the "On back order" label
                itself (an always-on chip line made those rows taller than the
                rest); tapping the label opens "Stop looking for it?" under
                the row, tapping it again or "Keep it" closes it. -->
@@ -103,7 +103,7 @@
             v-if="mayCancel(row)"
             type="button"
             class="request-a-movie__mine-state request-a-movie__mine-toggle"
-            :class="[`is-${row.status}`, { 'is-open': confirmingCancel === row.tmdbId }]"
+            :class="[`is-${row.status}`, { 'is-open': confirmingCancel === row.tmdbId, 'is-backorder': row.stage === 'backorder' }]"
             :aria-expanded="confirmingCancel === row.tmdbId ? 'true' : 'false'"
             @click="toggleCancel(row)"
           >
@@ -112,7 +112,7 @@
               <path d="M1.6 4.6a1 1 0 0 1 1.4 0L8 9.6l5-5a1 1 0 1 1 1.4 1.4l-5.7 5.7a1 1 0 0 1-1.4 0L1.6 6a1 1 0 0 1 0-1.4"/>
             </svg>
           </button>
-          <span v-else class="request-a-movie__mine-state" :class="`is-${row.status}`">{{ shortLabel(row) }}</span>
+          <span v-else class="request-a-movie__mine-state" :class="[`is-${row.status}`, { 'is-backorder': row.stage === 'backorder' }]">{{ shortLabel(row) }}</span>
           <span v-if="mayCancel(row) && confirmingCancel === row.tmdbId" class="request-a-movie__mine-cancel">
             Stop looking for it?
             <button type="button" class="request-a-movie__mine-yes" @click="cancelRow(row)">Yes, cancel</button>
@@ -578,7 +578,7 @@ export default {
     margin-top: -0.35rem;
   }
 
-  // The "Back order" label, when you may cancel it (2026-12-06): still
+  // The "On back order" label, when you may cancel it (2026-12-06): still
   // reads as a status, not a button, with a small arrow saying it opens.
   &__mine-toggle {
     align-items: center;
@@ -641,6 +641,11 @@ export default {
     &.is-exists { color: var(--mh-green); }
 
     &.is-error { color: var(--mh-red); }
+
+    // Still waiting, so soft grey like the other waiting states, not the
+    // green of a finished one (Matt, 2026-12-06: green "Back order" looked
+    // like a link to back-order the film).
+    &.is-added.is-backorder { color: var(--mh-soft); }
   }
 
   .movie-results {
