@@ -530,6 +530,11 @@ the installed app on their own.
   shell; a live activity pushes them down), never at a fixed height. The logo banner and
   the row under it are hidden there. `eslint.config.js` ignores `ios/` (its build output
   holds Capacitor's scripts, which fail lint and would stop a deploy).
+- **Home's header** (2026-12-10, Matt: "a bit more of a header that says something nice"): in
+  the shell Hat.vue opens on a plaque, the hat's name framed the way the logo was (frame,
+  mat, band, the sign's lettering), then the count in bold and one plain line under it
+  (`utils/hatPlaque.js`, tested; nothing while the hat is still being read). Everyone else
+  keeps the small count line.
 - **Sign-in**: Google refuses web views, so `login` asks the shell, which opens
   `/#/native-signin` (`components/NativeSignIn.vue`) in the system sign-in sheet; that page
   signs in on a second, in-memory Firebase app from a tap and hands Google's tokens to

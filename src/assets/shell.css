@@ -32,6 +32,7 @@ html.native-shell.shell-column.shell-search-open .under-logo__lead { transform: 
 html.native-shell.shell-column .under-logo__lead .add-movie__message { color: var(--mh-wall); margin: 6px 2px 0; }
 /* Draw is a band, so the big button on the page goes; what it says stays. */
 html.native-shell.shell-column .draw-movie > .btn { display: none; }
+html.native-shell.shell-column .draw-movie { padding: 0 16px 14px; }
 
 /* The menu: its three lines are a band, and the list opens beside the
    column at the foot of the screen. The places that are bands leave the list. */
@@ -46,6 +47,21 @@ html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.header-menu
 html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.bi-graph-up),
 html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.bi-download),
 html.native-shell.shell-column .header-menu .dropdown-menu > li.header-menu__after-places { display: none; }
+
+/* Home opens on the hat itself: its name framed the way the logo was (the
+   frame, the mat, the band, in the sign's lettering), then what is in it. */
+html.native-shell .hat-plaque { margin: 0 auto 18px; max-width: 560px; padding: 0 16px; text-align: center; }
+html.native-shell .hat-plaque__frame {
+  background: #fff; border: 8px solid var(--mh-frame); box-shadow: var(--mh-hang), var(--mh-lip);
+  margin: 0 0 14px; padding: 10px;
+}
+html.native-shell .hat-plaque__name {
+  background: var(--mh-frame); color: var(--mh-neon); display: block;
+  font-family: "Monoton", cursive; font-size: clamp(1.35rem, 7.2vw, 2.4rem); font-weight: 400; line-height: 1.12;
+  padding: 0.6em 0.5em 0.5em; text-wrap: balance; overflow-wrap: anywhere;
+}
+html.native-shell .hat-plaque__count { color: var(--mh-ink); font-size: 1.15rem; font-weight: 800; margin: 0; }
+html.native-shell .hat-plaque__line { color: var(--mh-soft); font-size: 0.95rem; font-weight: 500; margin: 2px 0 0; }
 
 html.native-shell .shell-column { display: none; }
 html.native-shell.shell-column .shell-column {

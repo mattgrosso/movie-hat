@@ -6,9 +6,18 @@
     <Teleport to="#header-lead">
       <AddMovie/>
     </Teleport>
+    <!-- Only in the iOS shell on the Duo: the logo and the row under it are
+         gone there (the column holds what they did), so home opens on the
+         hat itself, framed like the logo was, with a line about what's in
+         it. Everyone else keeps the plain count below. -->
+    <header v-if="inShell" class="hat-plaque">
+      <h1 class="hat-plaque__frame"><span class="hat-plaque__name">{{ plaqueName }}</span></h1>
+      <p v-if="plaque" class="hat-plaque__count">{{ plaque.count }}</p>
+      <p v-if="plaque" class="hat-plaque__line">{{ plaque.line }}</p>
+    </header>
     <HomeReady :requests="requests"/>
     <DrawMovie/>
-    <p class="current-count">
+    <p v-if="!inShell" class="current-count">
       <span v-if="moviesInHat === 1">1 movie in {{ hatName }}</span>
       <span v-else>{{ moviesInHat || 0 }} movies in {{ hatName }}</span>
     </p>
@@ -29,6 +38,8 @@ import HomeReady from "./HomeReady.vue";
 import { dbGet } from '../store/db.js';
 import { awaitingAny, listenForForeground } from '../utils/requestMovie.js';
 import { isWrappedSeason, wrappedYear } from "../assets/javascript/wrapped.js";
+import { isNativeShell } from '../utils/houseShell.js';
+import { plaqueWords } from '../utils/hatPlaque.js';
 
 export default {
   components: {
@@ -40,6 +51,7 @@ export default {
   },
   data () {
     return {
+      inShell: isNativeShell(),
       showBackToTop: false,
       // tmdbId → request row, read once for the history's request buttons
       // and the "ready to watch" card (requesters only — the rules let
@@ -109,6 +121,13 @@ export default {
     },
     hatName () {
       return this.$store.state.movieHatTitle || 'the hat';
+    },
+    plaqueName () {
+      return this.$store.state.movieHatTitle || 'Movie Hat';
+    },
+    // Null until the hat has been read, so it never says "empty" while loading.
+    plaque () {
+      return plaqueWords(this.moviesInHat);
     },
     // The app volunteers Wrapped only around year's end — "something that
     // would show up at the end of the year." /wrapped is always reachable.

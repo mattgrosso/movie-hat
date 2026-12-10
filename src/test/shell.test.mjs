@@ -53,3 +53,22 @@ describe('a shell device gets the same notification through Apple', () => {
     expect(apns.isShellRow({ endpoint: 'https://web.push.apple.com/x', keys: {} })).toBe(false);
   });
 });
+
+describe('the words under the hat\'s name', () => {
+  it('say nothing while the hat is still being read', async () => {
+    const { plaqueWords } = await import('../utils/hatPlaque.js');
+    expect(plaqueWords(undefined)).toBe(null);
+    expect(plaqueWords(null)).toBe(null);
+  });
+  it('count the hat in plain words', async () => {
+    const { plaqueWords } = await import('../utils/hatPlaque.js');
+    expect(plaqueWords(0).count).toBe('Nothing in the hat yet');
+    expect(plaqueWords(1).count).toBe('1 movie in the hat');
+    expect(plaqueWords(12).count).toBe('12 movies in the hat');
+  });
+  it('the plaque is only in the shell; everyone else keeps the count line', () => {
+    const hat = read('src/components/Hat.vue');
+    expect(hat).toMatch(/<header v-if="inShell" class="hat-plaque">/);
+    expect(hat).toMatch(/<p v-if="!inShell" class="current-count">/);
+  });
+});
