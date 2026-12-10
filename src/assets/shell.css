@@ -36,7 +36,8 @@ html.native-shell.shell-column .draw-movie { padding: 0 16px 14px; }
 
 /* The menu: its three lines are a band, and the list opens beside the
    column at the foot of the screen. The places that are bands leave the list. */
-html.native-shell.shell-column .header-menu { position: fixed; right: var(--shell-column); bottom: 0; width: 0; height: 0; }
+/* Above the page (the posters are positioned, and came later in the page), below the column. */
+html.native-shell.shell-column .header-menu { position: fixed; right: var(--shell-column); bottom: 0; width: 0; height: 0; z-index: 1024; }
 html.native-shell.shell-column .header-menu__toggle { visibility: hidden; width: 0; height: 0; padding: 0; }
 html.native-shell.shell-column .header-menu .dropdown-menu {
   position: fixed !important; inset: auto calc(var(--shell-column) + 8px) calc(env(safe-area-inset-bottom, 0px) + 12px) auto !important;
