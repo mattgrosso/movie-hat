@@ -64,6 +64,13 @@ html.native-shell .hat-plaque__name {
 html.native-shell .hat-plaque__count { color: var(--mh-ink); font-size: 1.15rem; font-weight: 800; margin: 0; }
 html.native-shell .hat-plaque__line { color: var(--mh-soft); font-size: 0.95rem; font-weight: 500; margin: 2px 0 0; }
 
+/* The wall: every frame in a row is as tall as the tallest, so a longer note
+   under one poster doesn't leave its neighbours hanging short (Matt,
+   2026-12-10, the open Duo, four across). The extra is white mat under the
+   caption. */
+html.native-shell .history ul li .poster-frame { display: flex; }
+html.native-shell .history ul li .poster-frame > .poster { flex: 1 1 auto; min-width: 0; width: 100%; }
+
 html.native-shell .shell-column { display: none; }
 html.native-shell.shell-column .shell-column {
   position: fixed; top: 0; right: 0; bottom: 0; width: var(--shell-column); z-index: 1025;
