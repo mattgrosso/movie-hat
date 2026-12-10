@@ -519,11 +519,17 @@ rewrites `ios/` and `scripts/ios.sh`; `sh scripts/ios.sh phone` installs. Web de
 the installed app on their own.
 
 - **The column is the navigation** (`components/ShellColumn.vue`, mounted by App.vue only
-  in the shell): Home, Hats, Stats, Requests, and Back last, each always in the same place
-  (one that can't be used rests, it doesn't leave). It starts below the phone's status
-  items wherever they reach (`--shell-status`, measured by the shell; a live activity
-  pushes them down), never at a fixed height. The logo banner and the row's Home button
-  are hidden there; the search box and the three-line menu stay.
+  in the shell; redone 2026-12-10 on Matt's ask that what the three-line menu hid "could be
+  on the edge", with the search box and Draw there too): Add a movie (slides the search
+  box out from the column, level with the band, focused inside the tap), Draw a movie
+  (presses the home screen's own button, which is hidden there), Hats, Stats, Requests,
+  the three lines (Header.vue's own dropdown, opened beside the column; the places that
+  are bands are hidden in it and the build stamp is added), and Home last. Each is always
+  in the same place; one that can't be used rests, it doesn't leave. The column starts
+  below the phone's status items wherever they reach (`--shell-status`, measured by the
+  shell; a live activity pushes them down), never at a fixed height. The logo banner and
+  the row under it are hidden there. `eslint.config.js` ignores `ios/` (its build output
+  holds Capacitor's scripts, which fail lint and would stop a deploy).
 - **Sign-in**: Google refuses web views, so `login` asks the shell, which opens
   `/#/native-signin` (`components/NativeSignIn.vue`) in the system sign-in sheet; that page
   signs in on a second, in-memory Firebase app from a tap and hands Google's tokens to

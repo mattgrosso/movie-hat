@@ -17,6 +17,7 @@ module.exports = [
     // not linted.
     ignores: [
       'dist/**',
+      'ios/**', // the iOS shell's project and its build output (Capacitor's own scripts)
       'node_modules/**',
       '.history/**',
       'public/**',

@@ -68,7 +68,9 @@
               Stats
             </button>
           </li>
-          <li><hr class="dropdown-divider"></li>
+          <!-- (The class is for the iOS shell, where the two rows above are
+               bands in the phone's column and this rule goes with them.) -->
+          <li class="header-menu__after-places"><hr class="dropdown-divider"></li>
           <!-- Draw notifications (2026-08-28). Subscribes THIS device to a
                push whenever someone draws from a hat you're in; tap again to
                unsubscribe. Shown only when the push API is configured; on an
@@ -158,6 +160,12 @@
               Log out
             </button>
           </li>
+          <!-- Only in the iOS shell (it carries v-if): the logo that holds
+               the build stamp is gone there, so the stamp, which is also
+               the reload button, comes here. -->
+          <li v-if="inShell">
+            <button type="button" class="dropdown-item header-menu__stamp" title="Tap to reload" @click="reloadApp">{{ refreshing ? 'reloading…' : buildStamp }}</button>
+          </li>
         </ul>
       </div>
     </div>
@@ -177,11 +185,13 @@ import { pushApiConfigured, deviceSubscribed, subscribeThisDevice, unsubscribeTh
 import { pendingList } from '../utils/siteAccess.js';
 import { dbGet } from '../store/db.js';
 import { REQUESTS_HOME_EVENT } from '../utils/requestMovie.js';
+import { isNativeShell } from '../utils/houseShell.js';
 
 export default {
   components: { BugReportButton },
   data () {
     return {
+      inShell: isNativeShell(),
       refreshing: false,
       pushOn: false,
       pendingAccessCount: 0,

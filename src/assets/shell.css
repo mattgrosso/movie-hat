@@ -10,11 +10,42 @@
 html.native-shell.shell-column body { padding-right: var(--shell-column); }
 html.native-shell.shell-column .top-edge { right: var(--shell-column); }
 
-/* The name is the column's head and Home is a band, so the logo banner and
-   the row's Home button go; the row keeps the search box and the menu. */
+/* What the logo, the row under it and the three-line menu held is in the
+   column now, so the banner and the row go. Two things of the row's stay, both
+   moved: the search box slides out from the column when Add is tapped, and
+   the menu opens beside the column from the three-line band. */
 html.native-shell.shell-column .header-wrapper > .header { display: none; }
+html.native-shell.shell-column .under-logo { min-height: 0; padding: 0; height: 0; max-width: none; }
 html.native-shell.shell-column .under-logo__home { display: none; }
-html.native-shell.shell-column .under-logo { padding-top: calc(var(--safe-top, 0px) + 8px); }
+html.native-shell.shell-column .movie-hat { padding-top: calc(var(--safe-top, 0px) + 12px); }
+
+/* The search box: off the right edge until Add is tapped, then out beside
+   the column, level with the Add band. */
+html.native-shell.shell-column .under-logo__lead {
+  position: fixed; z-index: 1024; right: var(--shell-column); top: calc(var(--shell-status) + 34px);
+  width: min(340px, calc(100vw - var(--shell-column) - 16px)); padding: 8px 10px 8px 8px;
+  background: var(--mh-frame); border-radius: 10px 0 0 10px; box-shadow: -6px 6px 18px rgba(34, 33, 31, 0.3);
+  transform: translateX(105%); visibility: hidden;
+  transition: transform 0.22s ease, visibility 0s linear 0.22s;
+}
+html.native-shell.shell-column.shell-search-open .under-logo__lead { transform: none; visibility: visible; transition: transform 0.22s ease; }
+html.native-shell.shell-column .under-logo__lead .add-movie__message { color: var(--mh-wall); margin: 6px 2px 0; }
+/* Draw is a band, so the big button on the page goes; what it says stays. */
+html.native-shell.shell-column .draw-movie > .btn { display: none; }
+
+/* The menu: its three lines are a band, and the list opens beside the
+   column at the foot of the screen. The places that are bands leave the list. */
+html.native-shell.shell-column .header-menu { position: fixed; right: var(--shell-column); bottom: 0; width: 0; height: 0; }
+html.native-shell.shell-column .header-menu__toggle { visibility: hidden; width: 0; height: 0; padding: 0; }
+html.native-shell.shell-column .header-menu .dropdown-menu {
+  position: fixed !important; inset: auto calc(var(--shell-column) + 8px) calc(env(safe-area-inset-bottom, 0px) + 12px) auto !important;
+  transform: none !important; margin: 0 !important; max-height: calc(100vh - 40px); overflow-y: auto;
+}
+html.native-shell .header-menu__stamp { color: var(--mh-soft); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.header-menu__hat),
+html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.bi-graph-up),
+html.native-shell.shell-column .header-menu .dropdown-menu > li:has(.bi-download),
+html.native-shell.shell-column .header-menu .dropdown-menu > li.header-menu__after-places { display: none; }
 
 html.native-shell .shell-column { display: none; }
 html.native-shell.shell-column .shell-column {
@@ -34,18 +65,20 @@ html.native-shell.shell-column .shell-band {
   color: var(--mh-frame); -webkit-tap-highlight-color: transparent; cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-html.native-shell.shell-column .shell-band--home { --band: #6ba2dc; }
+html.native-shell.shell-column .shell-band--add { --band: #6ba2dc; }
+html.native-shell.shell-column .shell-band--draw { --band: #dc7f73; }
 html.native-shell.shell-column .shell-band--hats { --band: #e0b04a; }
 html.native-shell.shell-column .shell-band--stats { --band: #6fb58a; }
-html.native-shell.shell-column .shell-band--request { --band: #dc7f73; }
+html.native-shell.shell-column .shell-band--request { --band: #b99ad8; }
 html.native-shell.shell-column .shell-band { background: var(--band, #3a3835); }
 /* Where you are keeps its full colour; the others step back to a tint with
    the label in that colour, so they still read. */
-html.native-shell.shell-column .shell-band:not(.is-on):not(.shell-band--back) { background: color-mix(in srgb, var(--band) 20%, var(--mh-frame)); color: var(--band); }
+html.native-shell.shell-column .shell-band:not(.is-on):not(.shell-band--add):not(.shell-band--draw):not(.shell-band--menu):not(.shell-band--home) { background: color-mix(in srgb, var(--band) 20%, var(--mh-frame)); color: var(--band); }
 html.native-shell.shell-column .shell-band:active { filter: brightness(1.25); }
-html.native-shell.shell-column .shell-band:disabled:not(.shell-band--back) { background: #262523; color: #6b6862; }
-html.native-shell.shell-column .shell-band--back {
+html.native-shell.shell-column .shell-band:disabled:not(.shell-band--home) { background: #262523; color: #6b6862; }
+html.native-shell.shell-column .shell-band--menu { flex: 0.7 1 0; background: #2b2a27; color: var(--mh-wall); }
+html.native-shell.shell-column .shell-band--home {
   flex: 0.8 1 0; background: #3a3835; color: var(--mh-wall);
   padding: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px)); box-sizing: content-box;
 }
-html.native-shell.shell-column .shell-band--back:disabled { color: #6b6862; }
+html.native-shell.shell-column .shell-band--home:disabled { color: #6b6862; }
