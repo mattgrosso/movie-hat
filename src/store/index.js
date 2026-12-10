@@ -8,7 +8,8 @@ import { initializeApp } from "firebase/app";
 import { siteUserState, mayRequestMovies, mayApprove, buildSiteUser, siteUserPath } from "../utils/siteAccess.js";
 import { isOwner } from "../assets/javascript/owner.mjs";
 import { isSignInDismissal, signInMessage } from "../utils/signIn.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, onAuthStateChanged } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithCustomToken, onAuthStateChanged } from "firebase/auth";
+import { isNativeShell, nativeGoogleSignIn } from "../utils/houseShell.js";
 
 // Firebase
 const firebaseConfig = {
@@ -392,7 +393,12 @@ export default createStore({
       const provider = new GoogleAuthProvider();
 
       try {
-        const result = await signInWithPopup(auth, provider);
+        // Inside the iOS shell Google won't sign in (it refuses web views): the
+        // shell opens the system sign-in sheet on /#/native-signin and hands
+        // back Google's tokens (utils/houseShell.js, NativeSignIn.vue).
+        const result = isNativeShell()
+          ? await nativeGoogleSignIn().then(({ idToken, accessToken }) => signInWithCredential(auth, GoogleAuthProvider.credential(idToken || null, accessToken || null)))
+          : await signInWithPopup(auth, provider);
         // const token = result.user.stsTokenManager.accessToken; // This is the Google API access token.
         // const user = result.user; // The signed-in user info.
 

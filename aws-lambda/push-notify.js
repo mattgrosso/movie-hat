@@ -59,6 +59,7 @@ const crypto = require('crypto');
 const webpush = require('web-push');
 const { fetchWithRetry } = require('./dbRetry.js');
 const { fitNotification } = require('./pushFit.js');
+const { isShellRow, sendToShell } = require('./apnsSend.js');
 
 const FIREBASE_PROJECT_ID = 'movie-hat-9c418';
 const DATABASE_URL = 'https://movie-hat-9c418-default-rtdb.firebaseio.com';
@@ -262,6 +263,15 @@ const sendToMember = async (memberKey, payload, set = MOVIE_HAT_SUBSCRIPTIONS) =
   if (!subscriptions) return 0;
   let delivered = 0;
   await Promise.all(Object.entries(subscriptions).map(async ([id, sub]) => {
+    // A device running the iOS shell (ios/): the same payload, through Apple
+    // (apnsSend.js, a house file; needs APNS_KEY, APNS_KEY_ID, APNS_TOPIC).
+    if (isShellRow(sub)) {
+      const result = await sendToShell(sub, payload);
+      if (result.delivered) delivered += 1;
+      else if (result.dead) await dbDelete(`push/${memberKey}/${set}/${id}`).catch(() => {});
+      else console.error(`Shell push to ${memberKey}/${id} failed:`, result.status, result.reason);
+      return;
+    }
     if (!sub || !sub.endpoint || !sub.keys) return;
     try {
       await webpush.sendNotification(

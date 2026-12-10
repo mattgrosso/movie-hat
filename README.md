@@ -506,3 +506,31 @@ aws cloudfront publish-function --name movie-hat-canonical-host --if-match <new 
 `aws cloudfront test-function` takes a viewer-request event object and is
 worth running before publishing — the function sits in front of every request
 to the site.
+
+## The iOS shell (2026-12-10)
+
+Only on Matt's iPhone Duo: the house shell (`~/code/tools/ios-shell`; its README is the
+guide) around the live site, so the page reaches under the phone's status column.
+**Everyone else must see no difference**: everything is behind `isNativeShell()`
+(`src/utils/houseShell.js`, a house module: edit it in tools and copy it here) or
+`html.native-shell` in `src/assets/shell.css` (`src/test/shell.test.mjs` fails on a rule
+that isn't). `shell.json` holds the shell's facts; `node ~/code/tools/ios-shell/stamp.mjs .`
+rewrites `ios/` and `scripts/ios.sh`; `sh scripts/ios.sh phone` installs. Web deploys reach
+the installed app on their own.
+
+- **The column is the navigation** (`components/ShellColumn.vue`, mounted by App.vue only
+  in the shell): Home, Hats, Stats, Requests, and Back last, each always in the same place
+  (one that can't be used rests, it doesn't leave). It starts below the phone's status
+  items wherever they reach (`--shell-status`, measured by the shell; a live activity
+  pushes them down), never at a fixed height. The logo banner and the row's Home button
+  are hidden there; the search box and the three-line menu stay.
+- **Sign-in**: Google refuses web views, so `login` asks the shell, which opens
+  `/#/native-signin` (`components/NativeSignIn.vue`) in the system sign-in sheet; that page
+  signs in on a second, in-memory Firebase app from a tap and hands Google's tokens to
+  `moviehat://auth`, only for the owner (`utils/shellHandoff.js`, by hash).
+- **Notifications**: no Push API in a web view. The shell's device token is saved at
+  `push/<memberKey>/subscriptions/sub-apns-…` as `{ apns, sandbox }` and `sendToMember`
+  hands such rows to `aws-lambda/apnsSend.js` (house file) with the same payload. Lambda
+  env: `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_TOPIC`.
+- **Shots**: `node ~/code/tools/ios-shell/look.mjs <dir> "http://localhost:<port>/#/?testToken=…"`
+  against `yarn preview` (token from `yarn mint-hat-token`).

@@ -4,6 +4,7 @@ import store from './store'
 import { createRouter, createWebHashHistory } from 'vue-router';
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./assets/theme.css"; // the gallery-wall look; must follow Bootstrap
+import "./assets/shell.css"; // only inside the iOS shell on Matt's Duo (every rule behind html.native-shell)
 import "bootstrap";
 import VueLazyLoad from 'vue3-lazyload';
 import PickAMovie from "./components/PickAMovie.vue";
@@ -16,10 +17,14 @@ import './registerServiceWorker'
 import { setupSentry } from './sentry';
 import { trackUsage } from './utils/usage.js';
 import { browserScreenLoadHandlers } from './utils/screenLoad.js';
+import { markNativeShell, watchShellColumn } from './utils/houseShell.js';
 import './utils/screenPin.js'; // keeps the bug button at the real bottom of the screen (iOS cuts the page short)
 
 // One anonymous ping per open → Bug Desk's Visitors tab (house module).
 trackUsage('movie-hat');
+
+// Inside the iOS shell on Matt's Duo (ios/): a no-op everywhere else.
+if (markNativeShell()) watchShellColumn();
 
 const app = createApp(App);
 
@@ -48,6 +53,8 @@ const routes = [
   { path: '/stats', component: () => import('./components/Stats.vue') },
   // Offered unasked to anyone with no hats, replayable from the hat list.
   { path: '/tutorial', component: Tutorial },
+  // The iOS shell's sign-in hand-off, opened by the shell in the system sign-in sheet.
+  { path: '/native-signin', component: () => import('./components/NativeSignIn.vue') },
   // "Request a movie" and its waiting list (2026-09-18). Both belong to the
   // standalone Movie Requests app and live here too so Matt's phone carries
   // one icon instead of two — see the components' own headers.

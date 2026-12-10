@@ -15,7 +15,11 @@
         @click="$store.commit('setAppError', null)"
       />
     </div>
-    <Login v-if="!loggedIn"/>
+    <!-- The iOS shell's sign-in hand-off shows signed out, in place of the sign-in screen. -->
+    <div v-if="isHandoff" class="content">
+      <router-view></router-view>
+    </div>
+    <Login v-else-if="!loggedIn"/>
     <div v-else class="content">
       <router-view></router-view>
     </div>
@@ -23,6 +27,8 @@
          gate on purpose: the report that prompted it was a sign-in failure,
          which can only be reported from the sign-in screen. -->
     <BugResolutionNotice/>
+    <!-- Only inside the iOS shell on the Duo: the phone's column is the navigation. -->
+    <ShellColumn v-if="inShell && loggedIn && !isHandoff"/>
   </div>
 </template>
 
@@ -32,6 +38,8 @@ import Login from "./components/Login.vue";
 import AppHeader from "./components/Header.vue";
 import UpdateAvailableBanner from "./components/UpdateAvailableBanner.vue";
 import BugResolutionNotice from "./components/BugResolutionNotice.vue";
+import ShellColumn from "./components/ShellColumn.vue";
+import { isNativeShell, onNativeForeground } from "./utils/houseShell.js";
 import { reloadForUpdate, isSafeMomentForReload, shouldAutoAttempt, markUpdateLanded, checkWorkerOnce, runUpdateCheck } from "./utils/appUpdate.js";
 import { flushStashedBugReports } from "./utils/bugReports.js";
 import { refreshSubscriptionIfGranted, clearBadgeOnOpen } from "./utils/push.js";
@@ -41,6 +49,7 @@ import { PUSH_NAVIGATE_MESSAGE, routeFromPushUrl } from "./utils/requestMovie.js
 export default {
   name: 'Movie-Hat',
   components: {
+    ShellColumn,
     AppHeader,
     Login,
     UpdateAvailableBanner,
@@ -74,6 +83,12 @@ export default {
     }
   },
   computed: {
+    inShell () {
+      return isNativeShell();
+    },
+    isHandoff () {
+      return this.$route?.path === '/native-signin';
+    },
     loggedIn () {
       // Was: an email remembered in localStorage, which is not a session at
       // all. With the database open that worked; with it closed the app
@@ -240,6 +255,12 @@ export default {
     });
     window.addEventListener('focus', () => {
       this.checkForServiceWorkerUpdate();
+    });
+    // The iOS shell says when the app comes forward (its web view may not).
+    onNativeForeground(() => {
+      this.lastBecameVisibleAt = Date.now();
+      this.checkForServiceWorkerUpdate();
+      clearBadgeOnOpen();
     });
     // Activity signals for the quiet-moment detector. Passive: these must
     // never delay scrolling.

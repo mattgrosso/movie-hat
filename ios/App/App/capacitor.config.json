@@ -1,0 +1,20 @@
+{
+  "appId": "com.mattgrosso.moviehat",
+  "appName": "Movie Hat",
+  "webDir": "dist",
+  "server": {
+    "url": "https://movie-hat.com",
+    "allowNavigation": [
+      "movie-hat.com",
+      "www.movie-hat.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Movie Hat",
+    "handleApplicationNotifications": false,
+    "appendUserAgent": "HouseShell/1",
+    "limitsNavigationsToAppBoundDomains": true,
+    "backgroundColor": "#f3eee4"
+  }
+}

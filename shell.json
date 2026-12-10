@@ -1,0 +1,10 @@
+{
+  "name": "Movie Hat",
+  "id": "com.mattgrosso.moviehat",
+  "site": "https://movie-hat.com",
+  "hosts": ["www.movie-hat.com"],
+  "routing": "hash",
+  "background": "#f3eee4",
+  "icon": "public/img/icons/android-chrome-512x512.png",
+  "port": 8096
+}

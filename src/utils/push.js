@@ -25,12 +25,29 @@
 import { getAuth } from 'firebase/auth';
 import { dbGet, dbPut, dbDelete } from '../store/db.js';
 import { emailToMemberKey } from '../store/memberKey.mjs';
+import { clearNativeNotifications, isNativeShell, nativeDevice, nativePushAvailable, requestNativePush, setNativeBadge } from './houseShell.js';
+
+// ---- Inside the iOS shell (ios/) ----
+// A web view has no Push API: the shell registers with Apple and its device
+// token is saved where a web subscription would be, as { apns, sandbox }; the
+// Lambda sends such a row through Apple with the same payload
+// (aws-lambda/apnsSend.js). Whether this device is on is remembered here,
+// since there is no browser subscription to ask.
+const shell = isNativeShell();
+const NATIVE_ON = 'moviehat.nativePush';
+const nativeOn = () => { try { return localStorage.getItem(NATIVE_ON) === '1'; } catch { return false; } };
+const rememberNative = (on) => { try { on ? localStorage.setItem(NATIVE_ON, '1') : localStorage.removeItem(NATIVE_ON); } catch { /* private mode */ } };
+
+export function nativeRecord (device, now = Date.now(), ua = navigator.userAgent) {
+  return { id: `sub-apns-${String(device.token).slice(0, 24).toLowerCase()}`, apns: device.token, sandbox: Boolean(device.sandbox), ua, createdAt: now, lastSeenAt: now };
+}
 
 export function pushApiConfigured () {
   return Boolean(process.env.VUE_APP_PUSH_API_URL && process.env.VUE_APP_VAPID_PUBLIC_KEY);
 }
 
 export function pushSupport () {
+  if (shell) return { supported: nativePushAvailable(), standalone: true, needsInstall: false, permission: nativeDevice()?.permission || 'default' };
   const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches ||
     window.navigator.standalone === true;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -80,6 +97,7 @@ function subscriptionRecord (subscription, now = Date.now()) {
 /** Is THIS device currently subscribed? (Async browser question.) */
 export async function deviceSubscribed () {
   try {
+    if (shell) return nativeOn() && nativeDevice()?.permission === 'granted';
     const registration = await navigator.serviceWorker?.getRegistration();
     const subscription = await registration?.pushManager?.getSubscription();
     return Boolean(subscription) && Notification.permission === 'granted';
@@ -98,6 +116,13 @@ export async function subscribeThisDevice () {
   }
   const memberKey = myMemberKey();
   if (!memberKey) throw new Error('Sign in first.');
+
+  if (shell) {
+    const native = nativeRecord(await requestNativePush());
+    await dbPut(`push/${memberKey}/subscriptions/${native.id}`, native);
+    rememberNative(true);
+    return native;
+  }
 
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
@@ -120,6 +145,12 @@ export async function subscribeThisDevice () {
 
 export async function unsubscribeThisDevice () {
   const memberKey = myMemberKey();
+  if (shell) {
+    const device = nativeDevice();
+    rememberNative(false);
+    if (memberKey && device?.token) await dbDelete(`push/${memberKey}/subscriptions/${nativeRecord(device).id}`);
+    return;
+  }
   const registration = await navigator.serviceWorker?.getRegistration();
   const subscription = await registration?.pushManager?.getSubscription();
   if (subscription) {
@@ -183,6 +214,7 @@ export async function setHatNotifications (hatKey, on) {
  */
 export async function clearBadgeOnOpen () {
   try {
+    if (shell) setNativeBadge(0);
     navigator.clearAppBadge?.().catch(() => {});
     void closeDeliveredNotifications();
     const memberKey = myMemberKey();
@@ -204,10 +236,17 @@ export async function refreshSubscriptionIfGranted () {
     if (!support.supported || support.permission !== 'granted') return;
     const memberKey = myMemberKey();
     if (!memberKey) return;
-    const registration = await navigator.serviceWorker.getRegistration();
-    const subscription = await registration?.pushManager?.getSubscription();
-    if (!subscription) return;
-    const record = subscriptionRecord(subscription);
+    let record;
+    if (shell) {
+      const device = nativeDevice();
+      if (!nativeOn() || !device?.token) return;
+      record = nativeRecord(device);
+    } else {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager?.getSubscription();
+      if (!subscription) return;
+      record = subscriptionRecord(subscription);
+    }
     const existing = await dbGet(`push/${memberKey}/subscriptions/${record.id}`);
     if (existing?.createdAt) record.createdAt = existing.createdAt;
     await dbPut(`push/${memberKey}/subscriptions/${record.id}`, record);
@@ -256,6 +295,7 @@ export async function announceDraw ({ title, hatKey, movieTitle }) {
  */
 export async function closeDeliveredNotifications () {
   try {
+    if (shell) { clearNativeNotifications(); return; }
     const registration = await navigator.serviceWorker?.getRegistration();
     const notifications = await registration?.getNotifications?.();
     for (const notification of notifications || []) notification.close();
