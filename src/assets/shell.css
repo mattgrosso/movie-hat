@@ -106,3 +106,15 @@ html.native-shell.shell-column .shell-band--home {
   padding: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px)); box-sizing: content-box;
 }
 html.native-shell.shell-column .shell-band--home:disabled { color: #6b6862; }
+
+/* Whole-screen windows stop at the column, so nothing of theirs sits under
+   the phone's clock and icons (Matt, 2026-12-10: Wrapped's X was hidden
+   there, and the bug window ran into it). The column stays in view beside
+   them; the windows centre in what is left. */
+html.native-shell.shell-column .wrapped,
+html.native-shell.shell-column .wrapped .wrapped__progress,
+html.native-shell.shell-column .bug-report-backdrop,
+html.native-shell.shell-column .bug-resolution-backdrop { right: var(--shell-column); }
+html.native-shell.shell-column .wrapped .wrapped__close { right: calc(var(--shell-column) + 6px); }
+html.native-shell.shell-column .wrapped .wrapped__next { left: calc((100vw - var(--shell-column)) / 2); }
+html.native-shell.shell-column .back-to-top { left: calc((100vw - var(--shell-column)) / 2); }
