@@ -140,9 +140,37 @@
     <section class="wrapped__slide" data-slide="end" :class="{ 'is-in': seen.end }">
       <div class="wrapped__body">
         <p class="wrapped__lead rise">That was {{ stats.year }}.</p>
-        <button type="button" class="wrapped__done rise rise-2" @click="leave">Back to the hat</button>
+        <!-- Share the year as one picture (wrappedShare.js lays it out). It
+             is drawn as this screen comes up, so a tap can open the share
+             sheet straight away, which iOS insists on; a phone that can't
+             share a file gets the picture to press and save. -->
+        <div class="wrapped__end-actions rise rise-2">
+          <button
+            v-if="shareable"
+            type="button"
+            class="wrapped__done"
+            :disabled="shareBusy"
+            @click="shareWrapped"
+          >{{ shareBusy ? 'Making the picture…' : 'Share' }}</button>
+          <button
+            type="button"
+            class="wrapped__done"
+            :class="{ 'wrapped__done--quiet': shareable }"
+            @click="leave"
+          >Back to the hat</button>
+        </div>
+        <p v-if="shareError" class="wrapped__small" role="status">{{ shareError }}</p>
       </div>
     </section>
+
+    <div v-if="preview" class="wrapped__preview" role="dialog" aria-label="Save the picture" @click.stop>
+      <img :src="preview.url" :alt="`${movieHatTitle || 'Movie Hat'} Wrapped ${stats.year} as a picture`" class="wrapped__preview-image">
+      <p class="wrapped__small">Press and hold the picture to save it.</p>
+      <div class="wrapped__end-actions">
+        <button v-if="canShareSheet" type="button" class="wrapped__done" @click="sharePreview">Share</button>
+        <button type="button" class="wrapped__done wrapped__done--quiet" @click="closePreview">Done</button>
+      </div>
+    </div>
 
     <button
       v-if="current < slides.length - 1"
@@ -161,6 +189,9 @@
 
 <script>
 import { wrappedStats, wrappedYear, MONTHS } from '../assets/javascript/wrapped.js';
+import { canShareWrapped, shareFileName } from '../assets/javascript/wrappedShare.js';
+import { drawWrappedShare } from '../utils/drawWrappedShare.js';
+import { trackEvent } from '@/utils/usage.js';
 
 // All of it is computed from data the app already has (see
 // assets/javascript/wrapped.js): nothing new is stored, and the page works
@@ -174,7 +205,12 @@ export default {
       current: 0,
       slides: [],
       shownCount: 0,
-      observer: null
+      observer: null,
+      // The picture: { key, blob, promise } for the hat and year it shows.
+      built: null,
+      shareBusy: false,
+      shareError: null,
+      preview: null
     };
   },
   computed: {
@@ -193,6 +229,15 @@ export default {
     },
     busiestCount () {
       return this.stats.busiestMonth?.count || 1;
+    },
+    shareable () {
+      return canShareWrapped(this.stats);
+    },
+    canShareSheet () {
+      return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    },
+    pictureKey () {
+      return `${this.movieHatTitle}|${this.stats.year}|${this.stats.drawnCount}`;
     }
   },
   watch: {
@@ -203,6 +248,10 @@ export default {
     },
     'seen.count' (isSeen) {
       if (isSeen) this.countUp();
+    },
+    // Draw the picture as the last screen comes up, so Share is instant.
+    'seen.end' (isSeen) {
+      if (isSeen && this.shareable) this.picture().catch(() => { /* a tap retries */ });
     }
   },
   mounted () {
@@ -219,6 +268,7 @@ export default {
   unmounted () {
     document.documentElement.classList.remove('wrapped-open');
     this.observer?.disconnect();
+    this.closePreview();
   },
   methods: {
     slideEls () {
@@ -254,6 +304,10 @@ export default {
       stage?.scrollTo({ top: target * stage.clientHeight, behavior: reduced ? 'auto' : 'smooth' });
     },
     onKey (event) {
+      if (this.preview) {
+        if (event.key === 'Escape') this.closePreview();
+        return;
+      }
       if (event.key === 'Escape') this.leave();
       else if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(event.key)) {
         event.preventDefault();
@@ -265,6 +319,66 @@ export default {
     },
     leave () {
       this.$router.push('/');
+    },
+    // ---- Share the year as a picture ----
+    picture () {
+      const key = this.pictureKey;
+      if (this.built?.key === key) return this.built.promise;
+      const entry = { key, blob: null, promise: null };
+      entry.promise = drawWrappedShare(this.stats, { hatName: this.movieHatTitle })
+        .then((blob) => { entry.blob = blob; return blob; })
+        .catch((error) => {
+          if (this.built === entry) this.built = null;
+          throw error;
+        });
+      this.built = entry;
+      return entry.promise;
+    },
+    async shareWrapped () {
+      if (this.shareBusy || !this.shareable) return;
+      trackEvent('wrapped-share');
+      this.shareError = null;
+      // Ready already: share inside the tap, which iOS insists on.
+      let blob = this.built?.key === this.pictureKey ? this.built.blob : null;
+      if (!blob) {
+        this.shareBusy = true;
+        try {
+          blob = await this.picture();
+        } catch (error) {
+          console.warn('Wrapped picture failed:', error);
+          this.shareError = "Couldn't make the picture. Try again in a moment.";
+          return;
+        } finally {
+          this.shareBusy = false;
+        }
+      }
+      const file = new File([blob], shareFileName(this.movieHatTitle, this.stats.year), { type: 'image/png' });
+      if (!(await this.tryShare(file))) this.openPreview(file);
+    },
+    // true when the share sheet took it (or was dismissed), false when the
+    // device can't share a file or refused outside the tap.
+    async tryShare (file) {
+      if (!this.canShareSheet) return false;
+      if (navigator.canShare && !navigator.canShare({ files: [file] })) return false;
+      try {
+        await navigator.share({ files: [file], title: `${this.movieHatTitle || 'Movie Hat'} Wrapped ${this.stats.year}` });
+        return true;
+      } catch (error) {
+        if (error?.name === 'AbortError') return true;
+        if (error?.name !== 'NotAllowedError') console.warn('Wrapped share failed:', error);
+        return false;
+      }
+    },
+    openPreview (file) {
+      this.closePreview();
+      this.preview = { file, url: URL.createObjectURL(file) };
+    },
+    async sharePreview () {
+      if (this.preview && await this.tryShare(this.preview.file)) this.closePreview();
+    },
+    closePreview () {
+      if (this.preview?.url) URL.revokeObjectURL(this.preview.url);
+      this.preview = null;
     },
     // The big number counts up to itself: a second, eased, and not at all
     // for anyone who has asked for less motion.
@@ -593,6 +707,14 @@ html.wrapped-open body {
     text-wrap: balance;
   }
 
+  .wrapped__end-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
   .wrapped__done {
     background: var(--w-neon);
     border: 0;
@@ -600,8 +722,43 @@ html.wrapped-open body {
     color: var(--w-ground);
     font-size: 1.05rem;
     font-weight: 800;
-    margin-top: 28px;
     padding: 12px 26px;
+
+    &:disabled {
+      opacity: 0.7;
+    }
+  }
+
+  // Beside Share, the way out steps back: an outline on the dark.
+  .wrapped__done--quiet {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--w-soft);
+    color: var(--w-ink);
+  }
+
+  // The picture, for a phone that can't hand a file to the share sheet.
+  .wrapped__preview {
+    align-items: center;
+    background: rgba(10, 10, 11, 0.96);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    inset: 0;
+    justify-content: center;
+    padding: calc(var(--safe-top, 0px) + 24px) 24px calc(var(--safe-bottom, 0px) + 24px);
+    position: fixed;
+    z-index: 3;
+
+    .wrapped__end-actions {
+      margin-top: 8px;
+    }
+  }
+
+  .wrapped__preview-image {
+    border-radius: 6px;
+    max-height: 70vh;
+    max-width: 100%;
+    object-fit: contain;
   }
 
   // Entrances. Everything waits, unlit, until its screen is on stage.

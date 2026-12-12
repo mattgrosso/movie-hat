@@ -113,6 +113,7 @@ html.native-shell.shell-column .shell-band--home:disabled { color: #6b6862; }
    them; the windows centre in what is left. */
 html.native-shell.shell-column .wrapped,
 html.native-shell.shell-column .wrapped .wrapped__progress,
+html.native-shell.shell-column .wrapped .wrapped__preview,
 html.native-shell.shell-column .bug-report-backdrop,
 html.native-shell.shell-column .bug-resolution-backdrop { right: var(--shell-column); }
 html.native-shell.shell-column .wrapped .wrapped__close { right: calc(var(--shell-column) + 6px); }
