@@ -1,6 +1,11 @@
 <template>
   <div class="drawn-movie">
-    <DrawingHat v-if="revealing" class="my-5"/>
+    <!-- The hat plays centred in what's left of the screen below the top bar
+         (or, in the iOS shell, below the clock): the stage is sized to the
+         space under it, so a hidden header can't leave it hugging the top. -->
+    <div v-if="revealing" ref="revealStage" class="reveal-stage" :style="revealStageStyle">
+      <DrawingHat/>
+    </div>
     <div v-else-if="drawnMovie" class="draw">
       <div class="poster-wrapper">
         <a
@@ -82,6 +87,7 @@ export default {
   data () {
     return {
       revealing: false,
+      revealStageHeight: null,
       // Looked up for hat entries added before AddMovie started storing
       // `original_language` — which is most of them. Null means "haven't
       // asked" or "asked and got nothing"; either way the caption stays off.
@@ -97,7 +103,13 @@ export default {
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       if (!reducedMotion) {
         this.revealing = true;
-        setTimeout(() => { this.revealing = false; }, 2400);
+        window.scrollTo(0, 0);
+        this.$nextTick(this.sizeRevealStage);
+        window.addEventListener('resize', this.sizeRevealStage);
+        setTimeout(() => {
+          this.revealing = false;
+          window.removeEventListener('resize', this.sizeRevealStage);
+        }, 2400);
       }
     }
 
@@ -133,6 +145,9 @@ export default {
     }
   },
   computed: {
+    revealStageStyle () {
+      return this.revealStageHeight ? { height: `${this.revealStageHeight}px` } : null;
+    },
     drawnMovie () {
       return this.$store.state.drawnMovie;
     },
@@ -176,7 +191,21 @@ export default {
       }
     }
   },
+  beforeUnmount () {
+    window.removeEventListener('resize', this.sizeRevealStage);
+  },
   methods: {
+    /**
+     * Make the reveal stage exactly the visible space below it, so the hat
+     * centres on screen whatever sits above (header, safe area, nothing).
+     */
+    sizeRevealStage () {
+      const stage = this.$refs.revealStage;
+      if (!stage) return;
+      const top = stage.getBoundingClientRect().top;
+      const visible = window.visualViewport?.height || window.innerHeight;
+      this.revealStageHeight = Math.max(240, Math.round(visible - top));
+    },
     /**
      * The language the film was made in, for entries that predate AddMovie
      * storing it. One call, no retry, silent on failure — this is a caption,
@@ -372,6 +401,20 @@ export default {
 @keyframes drawn-fade-up {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
+}
+
+// Fallback before it's measured: most of the screen, so the first frame is
+// already roughly centred.
+.reveal-stage {
+  align-items: center;
+  display: flex;
+  height: 70vh;
+  justify-content: center;
+
+  // DrawingHat's own top gap is for the tutorial card; here the stage centres it.
+  .drawing-hat {
+    padding-top: 0;
+  }
 }
 
 .loading-spinner {
