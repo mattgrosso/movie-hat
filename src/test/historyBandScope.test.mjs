@@ -89,7 +89,9 @@ describe('poster details are an overlay', () => {
 describe('the poster itself opens the details', () => {
   const template = source.slice(0, source.indexOf('</template>\n\n<script>'));
   const poster = template.slice(template.indexOf('class="poster"'), template.indexOf('<Transition'));
-  const overlay = template.slice(template.indexOf('class="poster-details"'), template.indexOf('</Transition>'));
+  // The backdrop's Transition comes first now, so end at the card's own.
+  const cardStart = template.indexOf('class="poster-details"');
+  const overlay = template.slice(cardStart, template.indexOf('</Transition>', cardStart));
 
   it('toggles the overlay on a tap, with no separate info button', () => {
     expect(poster).toContain('@click="toggleDetails(movie)"');

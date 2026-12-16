@@ -75,7 +75,20 @@
              "move that information onto an overlay over the poster"). Sorted
              as it is read (2026-12-02): the film, the note it went in with,
              its time in this hat, where to watch it, and the way out to
-             Google. A tap anywhere but a link closes it. -->
+             Google. A tap anywhere but a link closes it.
+             On a wide wall (3 or 4 across: the open Duo, an iPad) the card
+             leaves the poster and opens centred over a dimmed page instead,
+             since a quarter of the screen was too narrow and it scrolled both
+             ways (Matt's report, 2026-12-16). The backdrop only shows there;
+             a tap on it closes the card. -->
+        <Transition name="poster-details-fade">
+          <div
+            v-if="detailsOpenFor === movie.dbKey"
+            class="poster-details-backdrop"
+            aria-hidden="true"
+            @click="detailsOpenFor = null"
+          />
+        </Transition>
         <Transition name="poster-details-fade">
           <div
             v-if="detailsOpenFor === movie.dbKey"
@@ -472,12 +485,30 @@ export default {
         color: var(--mh-ink);
         cursor: pointer;
         inset: 24px;
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: 16px 16px 18px;
         position: absolute;
         text-align: left;
         z-index: 1;
+
+        // Wide wall (3 or 4 across, Bootstrap's sm and up, the same point
+        // the columns change): off the poster, centred in the screen at
+        // phone width, over the backdrop below (Matt's report, 2026-12-16).
+        @media (min-width: 576px) {
+          box-shadow: var(--mh-bevel), 0 12px 40px rgba(0, 0, 0, 0.35);
+          inset: auto;
+          left: 50%;
+          max-height: 80vh;
+          max-height: 80dvh;
+          padding: 20px 20px 22px;
+          position: fixed;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: min(400px, calc(100vw - 32px));
+          z-index: 1041;
+        }
 
         // Something to aim at, though a tap anywhere on the card closes it.
         .poster-details-close {
@@ -662,6 +693,20 @@ export default {
           min-height: 44px;
           padding-top: 10px;
           text-decoration: none;
+        }
+      }
+
+      // Dims the page behind the centred card; a phone's one-column wall
+      // keeps the card on its poster and never shows this.
+      .poster-details-backdrop {
+        display: none;
+
+        @media (min-width: 576px) {
+          background: rgba(0, 0, 0, 0.45);
+          display: block;
+          inset: 0;
+          position: fixed;
+          z-index: 1040;
         }
       }
 

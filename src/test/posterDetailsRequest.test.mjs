@@ -80,3 +80,19 @@ describe('the request button in the card', () => {
     expect(wrapper.text()).toContain('Requested');
   });
 });
+
+// Matt's report, 2026-12-16: on the open Duo the card was a quarter of the
+// screen wide and scrolled both ways. On a wide wall it now opens centred
+// over a dimmed backdrop (the CSS shows the backdrop only from 576px), and a
+// tap on the backdrop closes it.
+describe('the details backdrop', () => {
+  it('comes with the card and closes it when tapped', async () => {
+    const wrapper = mountWall(null);
+    expect(wrapper.find('.poster-details-backdrop').exists()).toBe(false);
+    await wrapper.find('.poster').trigger('click');
+    expect(wrapper.find('.poster-details').exists()).toBe(true);
+    await wrapper.find('.poster-details-backdrop').trigger('click');
+    expect(wrapper.find('.poster-details').exists()).toBe(false);
+    expect(wrapper.find('.poster-details-backdrop').exists()).toBe(false);
+  });
+});
