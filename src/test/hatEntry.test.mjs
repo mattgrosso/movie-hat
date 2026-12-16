@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterDraw, hatWithAdded, slimHatMovie } from '../assets/javascript/hatEntry.js';
+import { afterDraw, afterPutBack, hatWithAdded, putBackEntry, slimHatMovie } from '../assets/javascript/hatEntry.js';
 
 const choice = {
   id: 949,
@@ -51,5 +51,25 @@ describe('local hat updates', () => {
     );
     expect(next.movies).toEqual([{ id: 2, dbKey: 'b' }]);
     expect(next.history).toEqual([{ id: 0, dbKey: 'drawn-1' }, { id: 1, dateDrawn: 2, dbKey: 'drawn-2' }]);
+  });
+});
+
+describe('putting a drawn movie back', () => {
+  const record = { id: 949, title: 'Heat', poster_path: '/heat.jpg', addedBy: 'Matt', note: 'yes', timeStamp: 100, dateDrawn: 999, dbKey: 'drawn-999' };
+
+  it('gives back the hat entry: adder, note and when it went in, but no draw', () => {
+    const entry = putBackEntry(record);
+    expect(entry).toEqual({ id: 949, title: 'Heat', poster_path: '/heat.jpg', addedBy: 'Matt', note: 'yes', timeStamp: 100 });
+    expect(record.dateDrawn).toBe(999);
+  });
+
+  it('moves it from history into the hat', () => {
+    const next = afterPutBack(
+      { movies: [{ id: 1, dbKey: 'a' }], history: [record, { id: 2, dbKey: 'drawn-5' }] },
+      'drawn-999', 'back-1', putBackEntry(record)
+    );
+    expect(next.history.map((m) => m.dbKey)).toEqual(['drawn-5']);
+    expect(next.movies.map((m) => m.dbKey)).toEqual(['a', 'back-1']);
+    expect(next.movies[1].dateDrawn).toBeUndefined();
   });
 });

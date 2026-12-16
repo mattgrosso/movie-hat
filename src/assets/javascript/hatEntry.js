@@ -43,3 +43,25 @@ export function afterDraw ({ movies, history }, drawn, historyKey, historyEntry)
     history: [...(history || []), { ...historyEntry, dbKey: historyKey }]
   };
 }
+
+// "Put back in the hat" (Matt, 2026-12-16): the owner can undo a draw from
+// the details card on the history wall. The history record is the movie as
+// it was in the hat plus `dateDrawn`, so taking that one field (and the
+// record's own key) off gives the hat entry back, with its original adder,
+// note and timeStamp. Keeping timeStamp means Wrapped's "longest wait" still
+// counts from when the movie first went in, not from the put-back.
+
+/** A history record → the hat entry it came from. */
+export function putBackEntry (historyEntry) {
+  const entry = slimHatMovie(historyEntry);
+  delete entry.dateDrawn;
+  return entry;
+}
+
+/** Hat and history after a successful put-back, without reading them back. */
+export function afterPutBack ({ movies, history }, historyKey, movieKey, entry) {
+  return {
+    movies: [...(movies || []), { ...entry, dbKey: movieKey }],
+    history: (history || []).filter((movie) => movie.dbKey !== historyKey)
+  };
+}

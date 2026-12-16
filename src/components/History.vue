@@ -124,6 +124,23 @@
               />
             </div>
 
+            <!-- Put back in the hat (Matt, 2026-12-16: "just for me, not for
+                 anybody else"). Owner only, by the same isOwner check that
+                 hides Peek in the hat; the rules let any member write the hat,
+                 so this is a courtesy gate, not a lock. Two taps on the same
+                 button, like Peek's Remove, so a stray tap can't undo a draw.
+                 The class keeps taps inside it from closing the card. -->
+            <div v-if="isOwner" class="poster-details-request poster-details-putback">
+              <button
+                type="button"
+                class="putback-button"
+                :class="{ 'is-armed': putBackArmed === movie.dbKey }"
+                :disabled="puttingBack === movie.dbKey"
+                @click="putBackArmed === movie.dbKey ? putBack(movie) : armPutBack(movie)"
+              >{{ putBackLabel(movie) }}</button>
+              <p v-if="putBackError === movie.dbKey" class="putback-error">Couldn't put it back. It's still drawn.</p>
+            </div>
+
             <a
               class="poster-details-google"
               :href="googleSearchUrl(movie)"
@@ -145,6 +162,9 @@ import ordinal from "ordinal-js";
 import RequestMovieButton from './RequestMovieButton.vue';
 import WhereToWatch from './WhereToWatch.vue';
 import { historyDetailCard } from '../assets/javascript/historyDetails.js';
+import { afterPutBack, putBackEntry } from '../assets/javascript/hatEntry.js';
+import { isOwner } from '../assets/javascript/peek.js';
+import { dbPatch, hatPath } from '../store/db.js';
 
 export default {
   components: {
@@ -168,10 +188,18 @@ export default {
       // tmdbId → runtime in minutes. Not on the stored record (every one was
       // saved from TMDB's search response, which omits runtime), so the panel
       // fetches it the first time it opens and keeps it for the session.
-      runtimes: {}
+      runtimes: {},
+      // Put back in the hat: which card's button is armed (first tap), which
+      // is saving, and which failed. dbKeys, so only one card at a time.
+      putBackArmed: null,
+      puttingBack: null,
+      putBackError: null
     }
   },
   computed: {
+    isOwner () {
+      return isOwner(this.$store.state.email);
+    },
     history () {
       return this.$store.state.history;
     },
@@ -195,6 +223,8 @@ export default {
   },
   methods: {
     toggleDetails (movie) {
+      this.putBackArmed = null;
+      this.putBackError = null;
       this.detailsOpenFor = this.detailsOpenFor === movie.dbKey ? null : movie.dbKey;
       if (this.detailsOpenFor) this.fetchRuntime(movie);
     },
@@ -207,6 +237,61 @@ export default {
     closeDetailsUnlessLink (event) {
       if (event.target.closest('a, .poster-details-request')) return;
       this.detailsOpenFor = null;
+    },
+    putBackLabel (movie) {
+      if (this.puttingBack === movie.dbKey) return 'Putting it back…';
+      if (this.putBackArmed === movie.dbKey) return 'Tap again to put it back';
+      return 'Put back in the hat';
+    },
+    armPutBack (movie) {
+      this.putBackError = null;
+      this.putBackArmed = movie.dbKey;
+    },
+    // Undo a draw, in one write: the movie goes back into the hat with its
+    // adder, note and timeStamp, and its history record is deleted, so the
+    // wall, the draw count and Wrapped act as if it was never drawn. The
+    // next time it comes out is a fresh draw. Every member's wall loses the
+    // poster; only the owner has the button. Cinema Roll reads history by
+    // listing its keys, so a deleted record simply drops out there too.
+    async putBack (movie) {
+      const title = this.$store.state.movieHatTitle;
+      const hatKey = this.$store.state.dbKeyForHatTitle;
+      if (!title || !hatKey) return;
+
+      const entry = putBackEntry(movie);
+      // A PATCH needs its own key, as the draw's does; the history key is
+      // already unique in this hat, so the put-back borrows its timestamp.
+      const movieKey = `back-${Date.now()}`;
+      this.puttingBack = movie.dbKey;
+      this.putBackError = null;
+
+      try {
+        await dbPatch(hatPath(title, hatKey), {
+          [`movies/${movieKey}`]: entry,
+          [`history/${movie.dbKey}`]: null
+        });
+      } catch (error) {
+        console.error('Could not put the movie back', error);
+        this.putBackError = movie.dbKey;
+        this.puttingBack = null;
+        return;
+      }
+
+      this.puttingBack = null;
+      this.putBackArmed = null;
+      this.detailsOpenFor = null;
+
+      try {
+        const next = afterPutBack(
+          { movies: this.$store.state.movieHat, history: this.$store.state.history },
+          movie.dbKey, movieKey, entry
+        );
+        this.$store.commit('setMovieHat', next.movies);
+        this.$store.commit('setHistory', next.history);
+        await this.$store.dispatch('publishMirrorFeed');
+      } catch (error) {
+        console.warn('Put back, but refreshing the hat afterwards did not', error);
+      }
     },
     // One lookup per movie per session. A failure is silent: the Runtime row
     // simply doesn't render, the same way an absent provider strip doesn't
@@ -540,6 +625,28 @@ export default {
           .request-movie__note,
           .request-movie__error {
             text-align: left;
+          }
+        }
+
+        .poster-details-putback {
+          .putback-button {
+            background: none;
+            border: 0;
+            color: var(--mh-blue-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+            min-height: 44px;
+            padding: 0;
+            text-align: left;
+
+            &.is-armed { color: var(--mh-red); }
+            &:disabled { color: var(--mh-soft); }
+          }
+
+          .putback-error {
+            color: var(--mh-red);
+            font-size: 0.8rem;
+            margin: 0;
           }
         }
 
