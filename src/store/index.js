@@ -154,6 +154,9 @@ export default createStore({
     // 2026-12-04: the two sat together and Draw looked like the next step).
     addBoxHasText: false,
     movieChoices: null,
+    // Where the add box's search is up to, so Pick a movie can load more
+    // (utils/movieSearch.js).
+    movieSearch: null,
     // A human-readable problem the UI should show. Failures used to go only
     // to the console, which is how an outage looked like an empty app.
     appError: null,
@@ -282,6 +285,9 @@ export default createStore({
     },
     setMovieChoices (state, value) {
       state.movieChoices = value;
+    },
+    setMovieSearch (state, value) {
+      state.movieSearch = value;
     },
     setAppError (state, value) {
       state.appError = value;

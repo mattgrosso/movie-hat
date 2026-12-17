@@ -97,6 +97,21 @@
           </div>
         </li>
       </ul>
+      <!-- More results load as this comes into view; the button is there
+           for when the scroll doesn't trigger it, and to retry a failure. -->
+      <div v-if="canLoadMore || moreError" ref="moreSentinel" class="more-results">
+        <p v-if="moreError" class="more-results__error">{{ moreError }}</p>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          :disabled="loadingMore"
+          @click="loadMore"
+        >
+          <span v-if="loadingMore" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span v-if="loadingMore" class="visually-hidden">Loading more</span>
+          <span v-else>Show more</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -104,6 +119,7 @@
 <script>
 import { dbPatch, dbPost, resolveHatKey } from '../store/db.js';
 import { hatWithAdded, slimHatMovie } from '../assets/javascript/hatEntry.js';
+import { addStreamers, hasMore, nextBatch } from '../utils/movieSearch.js';
 
 export default {
   data () {
@@ -113,8 +129,16 @@ export default {
       showNoteField: false,
       noteValue: "",
       timer: 100,
-      showTimer: true
+      showTimer: true,
+      loadingMore: false,
+      moreError: null
     }
+  },
+  mounted () {
+    this.watchSentinel();
+  },
+  beforeUnmount () {
+    if (this.moreObserver) this.moreObserver.disconnect();
   },
   computed: {
     movieHatTitle () {
@@ -122,6 +146,9 @@ export default {
     },
     searchResults () {
       return this.$store.state.movieChoices;
+    },
+    canLoadMore () {
+      return hasMore(this.$store.state.movieSearch);
     },
     buttonText () {
       if (this.noteValue) {
@@ -132,6 +159,44 @@ export default {
     }
   },
   methods: {
+    // Starts loading the next batch a screen before the end of the list.
+    watchSentinel () {
+      if (typeof IntersectionObserver === 'undefined') return;
+      this.moreObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !this.moreError) this.loadMore();
+      }, { rootMargin: '0px 0px 600px 0px' });
+      this.$nextTick(() => {
+        if (this.$refs.moreSentinel) this.moreObserver.observe(this.$refs.moreSentinel);
+      });
+    },
+    async loadMore () {
+      const search = this.$store.state.movieSearch;
+      if (this.loadingMore || this.message || !hasMore(search)) return;
+      this.loadingMore = true;
+      this.moreError = null;
+
+      try {
+        const shownIds = (this.searchResults || []).map((movie) => movie.id);
+        const { batch, search: next } = await nextBatch(search, { shownIds });
+        await addStreamers(batch);
+        this.$store.commit('setMovieSearch', next);
+        this.$store.commit('setMovieChoices', [...(this.searchResults || []), ...batch]);
+      } catch (error) {
+        console.error(error);
+        this.moreError = "More results didn't load. Try again.";
+      } finally {
+        this.loadingMore = false;
+      }
+
+      // The sentinel is re-rendered (or gone) after a batch; watch it anew.
+      // If it is still in view, the observer fires again and loads the next.
+      if (this.moreObserver) {
+        this.moreObserver.disconnect();
+        this.$nextTick(() => {
+          if (this.$refs.moreSentinel) this.moreObserver.observe(this.$refs.moreSentinel);
+        });
+      }
+    },
     isMovieAlreadyInHat (movie) {
       if (!this.$store.state.movieHat.length) {
         return false;
@@ -281,6 +346,19 @@ export default {
 
       .progress-bar {
         background-color: var(--mh-ink);
+      }
+    }
+
+    .more-results {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 20px;
+
+      .more-results__error {
+        color: var(--mh-soft);
+        margin: 0;
       }
     }
 
