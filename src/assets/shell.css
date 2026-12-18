@@ -51,6 +51,8 @@ html.native-shell.shell-column .header-menu .dropdown-menu > li.header-menu__aft
 
 /* Home opens on the hat itself: its name framed the way the logo was (the
    frame, the mat, the band, in the sign's lettering), then what is in it. */
+html.native-shell:not(.shell-column) .hat-plaque { display: none; }
+html.native-shell.shell-column .current-count { display: none; }
 html.native-shell .hat-plaque { margin: 0 auto 18px; max-width: 560px; padding: 0 16px; text-align: center; }
 html.native-shell .hat-plaque__frame {
   background: #fff; border: 8px solid var(--mh-frame); box-shadow: var(--mh-hang), var(--mh-lip);

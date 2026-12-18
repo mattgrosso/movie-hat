@@ -69,6 +69,12 @@ describe('the words under the hat\'s name', () => {
   it('the plaque is only in the shell; everyone else keeps the count line', () => {
     const hat = read('src/components/Hat.vue');
     expect(hat).toMatch(/<header v-if="inShell" class="hat-plaque">/);
-    expect(hat).toMatch(/<p v-if="!inShell" class="current-count">/);
+    expect(hat).toMatch(/<p class="current-count">/);
+  });
+  it('the plaque and the logo never show together: plaque only beside the column', () => {
+    const css = read('src/assets/shell.css');
+    expect(css).toMatch(/html\.native-shell:not\(\.shell-column\) \.hat-plaque \{ display: none; \}/);
+    expect(css).toMatch(/html\.native-shell\.shell-column \.current-count \{ display: none; \}/);
+    expect(css).toMatch(/html\.native-shell\.shell-column \.header-wrapper > \.header \{ display: none; \}/);
   });
 });

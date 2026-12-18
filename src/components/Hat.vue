@@ -6,10 +6,12 @@
     <Teleport to="#header-lead">
       <AddMovie/>
     </Teleport>
-    <!-- Only in the iOS shell on the Duo: the logo and the row under it are
-         gone there (the column holds what they did), so home opens on the
-         hat itself, framed like the logo was, with a line about what's in
-         it. Everyone else keeps the plain count below. -->
+    <!-- Only in the iOS shell on the Duo, and only while the phone has its
+         right-hand column (shell.css shows it under .shell-column): the logo
+         and the row under it are gone then (the column holds what they did),
+         so home opens on the hat itself, framed like the logo was. The open
+         Duo held upright has its clock along the top instead, keeps the logo,
+         and so keeps the plain count below, not a second sign (2026-12-18). -->
     <header v-if="inShell" class="hat-plaque">
       <h1 class="hat-plaque__frame"><span class="hat-plaque__name">{{ plaqueName }}</span></h1>
       <p v-if="plaque" class="hat-plaque__count">{{ plaque.count }}</p>
@@ -17,7 +19,7 @@
     </header>
     <HomeReady :requests="requests"/>
     <DrawMovie/>
-    <p v-if="!inShell" class="current-count">
+    <p class="current-count">
       <span v-if="moviesInHat === 1">1 movie in {{ hatName }}</span>
       <span v-else>{{ moviesInHat || 0 }} movies in {{ hatName }}</span>
     </p>
