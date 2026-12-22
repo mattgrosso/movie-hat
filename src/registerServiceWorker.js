@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 
 import { register } from 'register-service-worker'
-import store from './store'
 import { swRegistrationErrorHooks } from './utils/swRegistrationError.js'
 
 if (process.env.NODE_ENV === 'production') {
@@ -16,6 +15,9 @@ if (process.env.NODE_ENV === 'production') {
     registered (registration) {
       console.log('Service worker has been registered.')
       errorHooks.registered(registration)
+      // Kept so a bug report can say what the worker was doing
+      // (utils/bugReports.js). The registration object stays live.
+      window.__swRegistration = registration
     },
     cached () {
       console.log('Content has been cached for offline use.')
@@ -24,14 +26,18 @@ if (process.env.NODE_ENV === 'production') {
       console.log('New content is downloading.')
     },
     updated () {
-      // This used to call window.location.reload() unconditionally — the
-      // moment a new version finished installing, the page reloaded out
-      // from under whatever the user was doing (Cinema Roll shipped that
-      // exact bug and learned better in July 2026). Now it just flags it;
-      // App.vue applies the update at a quiet moment, with
-      // UpdateAvailableBanner as the manual fallback.
+      // A new worker has installed. This used to raise the update notice
+      // directly - and before that, reload unconditionally (Cinema Roll
+      // learned better in July 2026). Neither is right: a worker that sits
+      // waiting fires this on EVERY load, so the notice came back after
+      // every Refresh even with the phone already running what's live
+      // (Movie Hat bug report, 2026-12-21: "I click the refresh button and
+      // it doesn't go away"). Now it only asks App.vue to compare the
+      // running app with the live one; that comparison alone decides
+      // whether there is anything new.
       console.log('New content is available.');
-      store.commit('setUpdateAvailable', true);
+      window.__appUpdate = { ...(window.__appUpdate || {}), workerUpdatedAt: Date.now() }
+      window.dispatchEvent(new Event('sw-updated'))
     },
     offline () {
       console.log('No internet connection found. App is running in offline mode.')

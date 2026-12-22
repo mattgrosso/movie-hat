@@ -20,6 +20,22 @@ const installedApp = () => window.navigator.standalone === true ||
  * report that prompted all this was a sign-in failure — the full auth
  * picture, remembered email and live session both.
  */
+function updateSummary (state) {
+  const registration = window.__swRegistration;
+  const worker = (w) => (w ? w.state : null);
+  return {
+    notice: Boolean(state.updateAvailable),
+    applying: Boolean(state.updateApplying),
+    deferred: Boolean(state.updateDeferred),
+    target: state.updateTargetBundle || null,
+    ...(window.__appUpdate || {}),
+    worker: registration
+      ? { active: worker(registration.active), waiting: worker(registration.waiting), installing: worker(registration.installing) }
+      : null,
+    controlled: Boolean(navigator.serviceWorker?.controller)
+  };
+}
+
 function buildAppStateSummary (store, route) {
   const state = store.state;
 
@@ -60,7 +76,11 @@ function buildAppStateSummary (store, route) {
     screenPin: window.__screenPin || null,
     // Times a text box was put back on screen after the page jumped away
     // (utils/keepTypingInView.js).
-    typingGuard: window.__typingGuard || null
+    typingGuard: window.__typingGuard || null,
+    // The new-version notice and what lay behind it (2026-12-21: a notice
+    // that came back after every Refresh): the running and live bundles at
+    // the last check, and what the phone's offline copy was doing.
+    update: updateSummary(state)
   };
 }
 

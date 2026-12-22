@@ -140,10 +140,9 @@ export default {
      * misses the precache and goes to the network — which is the point.
      */
     async checkDeployedBundle () {
-      if (this.$store.state.updateAvailable) {
-        return;
-      }
-
+      // No early return when the notice is already up: this comparison is
+      // the only thing that can take it down again (bug report 2026-12-21,
+      // the notice that survived every Refresh).
       const runningBundle = this.currentBundleName();
       if (!runningBundle) {
         return;
@@ -155,18 +154,37 @@ export default {
           return;
         }
         const deployedBundle = (await response.text()).match(/js\/app\.[a-z0-9]+\.js/);
+        window.__appUpdate = {
+          ...(window.__appUpdate || {}),
+          running: runningBundle,
+          live: deployedBundle ? deployedBundle[0] : null,
+          checkedAt: Date.now()
+        };
         if (deployedBundle && deployedBundle[0] !== runningBundle) {
+          if (this.$store.state.updateAvailable && this.deployedBundleSeen === deployedBundle[0]) return;
           this.deployedBundleSeen = deployedBundle[0];
           this.$store.commit('setUpdateTargetBundle', deployedBundle[0]);
           this.$store.commit('setUpdateAvailable', true);
         } else if (deployedBundle) {
           // Running what's deployed: any earlier reload attempt worked, so
-          // the next update starts from a clean slate (appUpdate.js).
+          // the next update starts from a clean slate (appUpdate.js) - and
+          // a notice raised by a stuck worker comes down.
           markUpdateLanded();
+          if (this.$store.state.updateAvailable && !this.$store.state.updateApplying) {
+            this.clearUpdateNotice();
+          }
         }
       } catch {
         // Offline, blocked, or the check simply failed — next trigger.
       }
+    },
+    clearUpdateNotice () {
+      if (this.autoUpdateTimer) clearInterval(this.autoUpdateTimer);
+      this.autoUpdateTimer = null;
+      this.deployedBundleSeen = null;
+      this.$store.commit('setUpdateTargetBundle', null);
+      this.$store.commit('setUpdateDeferred', false);
+      this.$store.commit('setUpdateAvailable', false);
     },
     /** The app bundle THIS page is running, read off its own script tags. */
     currentBundleName () {
@@ -255,6 +273,12 @@ export default {
     });
     window.addEventListener('focus', () => {
       this.checkForServiceWorkerUpdate();
+    });
+    // A new service worker finished installing (registerServiceWorker.js).
+    // That alone isn't proof of anything new - a stuck worker says it on
+    // every load - so it only prompts the real comparison.
+    window.addEventListener('sw-updated', () => {
+      this.checkDeployedBundle();
     });
     // The iOS shell says when the app comes forward (its web view may not).
     onNativeForeground(() => {
