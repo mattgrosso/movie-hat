@@ -228,13 +228,27 @@ const dbGet = async (path) => {
   return dbGetFresh(path);
 };
 
+// The two swept lists are asked for "only if changed": the database gives
+// each answer a tag, and a repeat read that carries the tag back gets 304 and
+// no body when nothing moved. Most two-minute sweeps find nothing new, so
+// most now download nothing. The last answer is kept as text while this
+// copy of the function stays warm; each caller gets its own parsed copy.
+const unchangedCache = new Map(); // path → { etag, text }
+
 const dbGetFresh = async (path) => {
   const token = await getDbToken();
-  const res = await fetchWithRetry(`${DATABASE_URL}/${path}.json`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+  const kept = SWEEP_SHARED.has(path) ? unchangedCache.get(path) : null;
+  const headers = { Authorization: `Bearer ${token}` };
+  if (SWEEP_SHARED.has(path)) headers['X-Firebase-ETag'] = 'true';
+  if (kept) headers['If-None-Match'] = kept.etag;
+  const res = await fetchWithRetry(`${DATABASE_URL}/${path}.json`, { headers });
+  if (res.status === 304 && kept) return JSON.parse(kept.text);
   if (!res.ok) throw new Error(`RTDB GET ${path} failed: ${res.status}`);
-  return res.json();
+  if (!SWEEP_SHARED.has(path)) return res.json();
+  const text = await res.text();
+  const etag = res.headers.get('etag');
+  if (etag) unchangedCache.set(path, { etag, text }); else unchangedCache.delete(path);
+  return JSON.parse(text);
 };
 
 const dbDelete = async (path) => {
