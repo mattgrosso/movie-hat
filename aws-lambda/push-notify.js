@@ -212,7 +212,23 @@ const getDbToken = async () => {
   return dbTokenCache.token;
 };
 
+// One sweep, one read of each list. The four jobs of a scheduled run each
+// asked for `requests` and `siteUsers` themselves, so every two minutes the
+// whole requests list came down twice and the roster up to five times
+// (2026-12-23). During a sweep the first answer is shared; writes still go
+// straight through, and nothing in a sweep reads back what it just wrote.
+const SWEEP_SHARED = new Set(['requests', 'siteUsers']);
+let sweepReads = null;
+
 const dbGet = async (path) => {
+  if (sweepReads && SWEEP_SHARED.has(path)) {
+    if (!sweepReads.has(path)) sweepReads.set(path, dbGetFresh(path));
+    return sweepReads.get(path);
+  }
+  return dbGetFresh(path);
+};
+
+const dbGetFresh = async (path) => {
   const token = await getDbToken();
   const res = await fetchWithRetry(`${DATABASE_URL}/${path}.json`, {
     headers: { Authorization: `Bearer ${token}` }
@@ -666,7 +682,9 @@ exports.handler = async (event) => {
       alerts: sweepAlerts
     };
     const names = Object.keys(jobs);
-    const settled = await Promise.allSettled(names.map((name) => jobs[name]()));
+    sweepReads = new Map();
+    let settled;
+    try { settled = await Promise.allSettled(names.map((name) => jobs[name]())); } finally { sweepReads = null; }
 
     const result = {};
     names.forEach((name, index) => {
